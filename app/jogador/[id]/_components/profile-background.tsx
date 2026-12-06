@@ -19,12 +19,39 @@ const SPECIAL_BACKGROUNDS: Record<
 type ProfileBackgroundProps = {
   playerId: number;
   rankPosition: number;
+  /** Tem prioridade sobre qualquer background especial. */
+  isWeeklyClown?: boolean;
 };
 
 export function ProfileBackground({
   playerId,
   rankPosition,
+  isWeeklyClown = false,
 }: ProfileBackgroundProps) {
+  if (isWeeklyClown) {
+    return (
+      <div
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+        style={{ backgroundColor: "#140404" }}
+        aria-hidden
+      >
+        <LetterGlitchCanvas
+          glitchColors={["#FF2D2D", "#FFD400", "#FF7A00", "#FFFFFF"]}
+          glitchSpeed={35}
+          centerVignette
+          outerVignette
+          smooth
+          backgroundColor="#140404"
+        />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="rotate-[-12deg] select-none font-display text-[22vw] font-black leading-none tracking-tighter text-red-500/15">
+            PALHAÇO
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   const special = SPECIAL_BACKGROUNDS[playerId];
 
   if (special?.kind === "shape-waves") {

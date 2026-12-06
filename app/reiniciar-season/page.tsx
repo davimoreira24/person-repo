@@ -21,12 +21,17 @@ export default function ReiniciarSeasonPage() {
           Reiniciar season
         </h1>
         <p className="text-white/65">
-          Apaga todo o histórico de partidas (incluindo votos e sessões de
-          votação), remove prêmios registrados e zera os PDLs de todos os
-          jogadores. Nomes, fotos e IDs dos jogadores são mantidos.
+          Encerra a season atual: o ranking final (PDLs, vitórias, MVPs e
+          piores) fica congelado em{" "}
+          <Link href="/temporadas" className="text-accent underline">
+            Temporadas
+          </Link>
+          , as partidas continuam no banco e todos os PDLs e Person Coins voltam a
+          zero para a próxima season. Partidas ainda não encerradas passam para a nova
+          season.
         </p>
         <p className="text-sm text-amber-200/90">
-          Ação irreversível. Em produção, defina{" "}
+          Não dá pra desfazer pelo app. Em produção, defina{" "}
           <code className="rounded bg-white/10 px-1.5 py-0.5 text-white/80">
             SEASON_RESET_SECRET
           </code>{" "}

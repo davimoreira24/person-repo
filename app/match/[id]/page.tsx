@@ -14,6 +14,10 @@ import { ReplayMatchButton } from "./_components/replay-match-button";
 import { ReplayDraftButton } from "./_components/replay-draft-button";
 import { ChallengeRevealSection } from "./_components/challenge-reveal-section";
 import { RankingSection } from "./_components/ranking-section";
+import { MatchCoinsPanel } from "@/components/match-coins-panel";
+import { Mic } from "lucide-react";
+import { getWeeklyClownPlayerId } from "@/lib/queries/weekly-clown";
+import { getMatchGameReports } from "@/lib/queries/game-reports";
 
 interface MatchPageProps {
   params: { id: string };
@@ -73,7 +77,11 @@ export default async function MatchPage({ params }: MatchPageProps) {
     matchForView,
   );
 
-  const allPlayers = await getPlayers();
+  const [allPlayers, clownPlayerId, gameReports] = await Promise.all([
+    getPlayers(),
+    getWeeklyClownPlayerId(),
+    match.winnerTeam ? Promise.resolve([]) : getMatchGameReports(matchId),
+  ]);
 
   const matchPlayerIds = new Set<number>([
     ...matchForView.teams[1].map((p) => p.playerId),
@@ -124,7 +132,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
             Voltar
           </Link>
           {matchForView.winnerTeam ? null : (
-            <CompleteMatchDialog match={matchForView} />
+            <CompleteMatchDialog match={matchForView} gameReports={gameReports} />
           )}
         </div>
         <div>
@@ -190,6 +198,12 @@ export default async function MatchPage({ params }: MatchPageProps) {
                 PDLs ao todo)
               </span>
             )}
+            {matchForView.aiRecap ? (
+              <blockquote className="flex gap-3 rounded-xl border border-accent/25 bg-accent/[0.06] p-4 text-sm italic leading-relaxed text-white/80">
+                <Mic className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                {matchForView.aiRecap}
+              </blockquote>
+            ) : null}
             <ChallengeRevealSection
               matchId={matchForView.id}
               winnerTeam={matchForView.winnerTeam!}
@@ -213,13 +227,19 @@ export default async function MatchPage({ params }: MatchPageProps) {
             </div>
           </div>
         ) : (
-          <CompleteMatchDialog match={matchForView} />
+          <CompleteMatchDialog match={matchForView} gameReports={gameReports} />
         )}
       </header>
+
+      <MatchCoinsPanel
+        matchId={matchForView.id}
+        settled={matchForView.winnerTeam != null}
+      />
 
       <TeamDisplay
         match={matchForView}
         poopRoastByPlayerId={poopRoastByPlayerId}
+        clownPlayerId={clownPlayerId}
       />
 
       {matchForView.winnerTeam && (

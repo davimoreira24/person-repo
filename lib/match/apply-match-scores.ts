@@ -1,8 +1,10 @@
 import { eq, inArray, sql } from "drizzle-orm";
-import type { db } from "@/lib/db";
 import { players } from "@/lib/db/schema";
+import type { DbTx } from "@/lib/db/tx";
 import { BRAVURA_WIN_BONUS } from "@/lib/match/bravura";
 import { teamPdlDelta } from "@/lib/match/challenge";
+import { awardMatchCoins } from "@/lib/coins/ledger";
+import { settleMatchBets } from "@/lib/coins/bets";
 
 export type MatchPlayerScoreRow = {
   playerId: number;
@@ -11,18 +13,17 @@ export type MatchPlayerScoreRow = {
   challengeActive: boolean;
 };
 
-type DbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
 export async function applyMatchCompletionScores(
   tx: DbTx,
   input: {
+    matchId: number;
     winnerTeam: 1 | 2;
     mvpPlayerId: number;
     dudPlayerId: number;
     rows: MatchPlayerScoreRow[];
   },
 ): Promise<void> {
-  const { winnerTeam, mvpPlayerId, dudPlayerId, rows } = input;
+  const { matchId, winnerTeam, mvpPlayerId, dudPlayerId, rows } = input;
   for (const row of rows) {
     const isWinner = row.team === winnerTeam;
     const delta = teamPdlDelta(isWinner, row.challengeActive);
@@ -54,4 +55,7 @@ export async function applyMatchCompletionScores(
       .set({ score: sql`${players.score} + ${BRAVURA_WIN_BONUS}` })
       .where(inArray(players.id, bravuraWinners));
   }
+
+  await awardMatchCoins(tx, { matchId, winnerTeam, mvpPlayerId, rows });
+  await settleMatchBets(tx, matchId, winnerTeam);
 }

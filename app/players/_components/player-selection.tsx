@@ -32,12 +32,15 @@ interface PlayerSelectionProps {
   playMode?: PlayerSelectionMode;
   /** 10–12 abr 2026 (Lisboa): clássico exige a regra "Campeões aleatórios". */
   randomOnlyWeekend?: boolean;
+  /** Jogadores com ticket de capitão (Person Coins), na ordem de compra. */
+  captainQueue?: number[];
 }
 
 export function PlayerSelection({
   players,
   playMode = "classic",
   randomOnlyWeekend = false,
+  captainQueue = [],
 }: PlayerSelectionProps) {
   const router = useRouter();
   const [selected, setSelected] = useState<number[]>([]);
@@ -539,6 +542,7 @@ export function PlayerSelection({
           <DraftOverlay
             key="draft-overlay"
             players={selectedPlayers}
+            captainQueue={captainQueue}
             onCancel={() => {
               if (isPending) return;
               setDraftOpen(false);

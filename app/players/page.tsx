@@ -1,4 +1,5 @@
 import { getPlayers } from "@/lib/queries/players";
+import { getCaptainTicketQueue } from "@/lib/queries/wallet";
 import { isRandomOnlyLobbyPeriod } from "@/lib/random-only-lobby-window";
 import {
   PlayerSelection,
@@ -12,7 +13,10 @@ export default async function PlayersPage({
 }: {
   searchParams: { mode?: string };
 }) {
-  const players = await getPlayers();
+  const [players, captainQueue] = await Promise.all([
+    getPlayers(),
+    getCaptainTicketQueue(),
+  ]);
   const requested = searchParams.mode;
   // O legado `mode=random` agora cai em "clássico" (a regra de campeões mora em Condições).
   const playMode: PlayerSelectionMode =
@@ -25,6 +29,7 @@ export default async function PlayersPage({
         players={players}
         playMode={playMode}
         randomOnlyWeekend={randomOnlyWeekend}
+        captainQueue={captainQueue}
       />
     </section>
   );

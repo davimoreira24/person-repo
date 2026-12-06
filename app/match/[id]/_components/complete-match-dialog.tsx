@@ -19,7 +19,7 @@ import type {
   RoflImportResult,
   RoflPlayerLink,
 } from "@/lib/rofl/types";
-import { FileUp, Users, Vote } from "lucide-react";
+import { FileUp, MonitorDown, Users, Vote } from "lucide-react";
 
 type Step =
   | "mode"
@@ -32,8 +32,35 @@ type Step =
   | "summary";
 type CompletionMode = "normal" | "voting" | "rofl" | null;
 
+export type DesktopGameReport = {
+  reporterName: string;
+  lcuGameId: string;
+  createdAt: string;
+  payload: ParsedRofl;
+};
+
 interface CompleteMatchDialogProps {
   match: MatchWithTeams;
+  /** Relatórios do Person Desktop, do mais recente pro mais antigo. */
+  gameReports?: DesktopGameReport[];
+}
+
+function reportFingerprint(report: DesktopGameReport) {
+  return [...report.payload.players]
+    .map(
+      (p) =>
+        `${p.RIOT_ID_GAME_NAME.toLowerCase()}:${p.WIN}:${p.CHAMPIONS_KILLED}/${p.NUM_DEATHS}/${p.ASSISTS}`,
+    )
+    .sort()
+    .join("|");
+}
+
+function gameReportsDiverge(reports: DesktopGameReport[]) {
+  if (reports.length < 2) return false;
+  const first = reportFingerprint(reports[0]!);
+  return reports.some(
+    (r) => r.lcuGameId !== reports[0]!.lcuGameId || reportFingerprint(r) !== first,
+  );
 }
 
 function PlayerAvatar({
@@ -74,7 +101,7 @@ function PlayerAvatar({
   );
 }
 
-export function CompleteMatchDialog({ match }: CompleteMatchDialogProps) {
+export function CompleteMatchDialog({ match, gameReports = [] }: CompleteMatchDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("mode");
@@ -89,6 +116,8 @@ export function CompleteMatchDialog({ match }: CompleteMatchDialogProps) {
   const [parsedRofl, setParsedRofl] = useState<ParsedRofl | null>(null);
   const [roflLinks, setRoflLinks] = useState<RoflPlayerLink[]>([]);
   const [roflImport, setRoflImport] = useState<RoflImportResult | null>(null);
+  const [roflSource, setRoflSource] = useState<"file" | "app">("file");
+  const reportsDiverge = useMemo(() => gameReportsDiverge(gameReports), [gameReports]);
 
   const roster = useMemo(
     () =>
@@ -147,6 +176,7 @@ export function CompleteMatchDialog({ match }: CompleteMatchDialogProps) {
     setParsedRofl(null);
     setRoflLinks([]);
     setRoflImport(null);
+    setRoflSource("file");
     setIsParsingRofl(false);
   };
 
@@ -171,22 +201,42 @@ export function CompleteMatchDialog({ match }: CompleteMatchDialogProps) {
     setStep("winner");
   };
 
+  const loadParsedRofl = (parsed: ParsedRofl) => {
+    const links = autoLinkRoflPlayers(parsed.players, roster);
+    setParsedRofl(parsed);
+    setRoflLinks(links);
+    if (links.some((link) => link.playerId == null)) {
+      setStep("rofl-pair");
+    } else {
+      const result = buildRoflImportResult(parsed, links, roster);
+      applyRoflResult(result);
+      setStep("rofl-preview");
+    }
+  };
+
+  const handleAppReports = () => {
+    const latest = gameReports[0];
+    if (!latest) return;
+    setMode("rofl");
+    setRoflSource("app");
+    setErrorMessage(null);
+    try {
+      loadParsedRofl(latest.payload);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Não foi possível usar os dados do app.",
+      );
+      setStep("rofl-pair");
+    }
+  };
+
   const handleRoflFile = async (file: File | null) => {
     if (!file) return;
     setIsParsingRofl(true);
     setErrorMessage(null);
+    setRoflSource("file");
     try {
-      const parsed = await parseRoflFile(file);
-      const links = autoLinkRoflPlayers(parsed.players, roster);
-      setParsedRofl(parsed);
-      setRoflLinks(links);
-      if (links.some((link) => link.playerId == null)) {
-        setStep("rofl-pair");
-      } else {
-        const result = buildRoflImportResult(parsed, links, roster);
-        applyRoflResult(result);
-        setStep("rofl-preview");
-      }
+      loadParsedRofl(await parseRoflFile(file));
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -282,17 +332,16 @@ export function CompleteMatchDialog({ match }: CompleteMatchDialogProps) {
       setStep("winner");
       return;
     }
+    const roflStart = roflSource === "app" ? "mode" : "rofl-upload";
     if (step === "rofl-preview") {
-      setStep(
-        roflLinks.some((l) => !l.autoMatched) ? "rofl-pair" : "rofl-upload",
-      );
+      setStep(roflLinks.some((l) => !l.autoMatched) ? "rofl-pair" : roflStart);
       return;
     }
-    if (step === "rofl-pair") {
+    if (step === "rofl-pair" && roflStart === "rofl-upload") {
       setStep("rofl-upload");
       return;
     }
-    if (step === "rofl-upload" || step === "winner") {
+    if (step === "rofl-upload" || step === "rofl-pair" || step === "winner") {
       setWinnerTeam(null);
       setRoflImport(null);
       setParsedRofl(null);
@@ -348,7 +397,8 @@ export function CompleteMatchDialog({ match }: CompleteMatchDialogProps) {
     mode: "Escolha o modo de finalização",
     "rofl-upload": "Importe o replay (.rofl)",
     "rofl-pair": "Pareie os jogadores não encontrados",
-    "rofl-preview": "Confira o que o replay preencheu",
+    "rofl-preview":
+      roflSource === "app" ? "Confira o que o app preencheu" : "Confira o que o replay preencheu",
     winner: "Selecione o time vencedor",
     mvp: "Escolha o MVP do time vencedor",
     dud: "Escolha o pior do time perdedor",
@@ -439,7 +489,32 @@ export function CompleteMatchDialog({ match }: CompleteMatchDialogProps) {
 
               <div className="mt-6 space-y-4">
                 {step === "mode" && (
-                  <div className="grid gap-4 md:grid-cols-3">
+                  <div
+                    className={`grid gap-4 ${gameReports.length > 0 ? "sm:grid-cols-2" : "md:grid-cols-3"}`}
+                  >
+                    {gameReports.length > 0 ? (
+                      <motion.button
+                        type="button"
+                        onClick={handleAppReports}
+                        className="group flex flex-col gap-4 rounded-2xl border border-emerald-400/40 bg-gradient-to-br from-emerald-400/15 to-white/[0.02] p-5 text-left transition-all hover:border-emerald-300/80 hover:shadow-[0_0_35px_rgba(52,211,153,0.35)] sm:col-span-2"
+                        whileHover={{ scale: 1.02, y: -4 }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-400/15 transition-all group-hover:bg-emerald-400/25">
+                          <MonitorDown className="h-6 w-6 text-emerald-300" />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                          <h4 className="font-display text-lg font-semibold text-white">
+                            Dados do app ({gameReports.length}{" "}
+                            {gameReports.length === 1 ? "jogador enviou" : "jogadores enviaram"})
+                          </h4>
+                          <p className="text-sm leading-relaxed text-white/60">
+                            O Person Desktop já mandou vencedor, campeões e KDA da tela de fim
+                            de jogo. Último envio: {gameReports[0]!.reporterName}.
+                          </p>
+                        </div>
+                      </motion.button>
+                    ) : null}
                     <motion.button
                       type="button"
                       onClick={() => handleModeSelect("normal")}
@@ -621,8 +696,17 @@ export function CompleteMatchDialog({ match }: CompleteMatchDialogProps) {
 
                 {step === "rofl-preview" && roflImport && (
                   <div className="space-y-4">
+                    {roflSource === "app" && reportsDiverge ? (
+                      <div className="rounded-2xl border border-red-400/45 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+                        Os envios do app não batem entre si (partida ou KDA diferentes). Usando o
+                        mais recente, do {gameReports[0]!.reporterName}. Confira antes de
+                        confirmar.
+                      </div>
+                    ) : null}
                     <div className="rounded-2xl border border-[#E6C357]/30 bg-[#E6C357]/10 px-4 py-3 text-sm text-[#FFE9A8]">
-                      Importado do replay
+                      {roflSource === "app"
+                        ? `Enviado pelo app (${gameReports.length} ${gameReports.length === 1 ? "envio" : reportsDiverge ? "envios" : "envios iguais"})`
+                        : "Importado do replay"}
                       {roflImport.gameVersion
                         ? ` · patch ${roflImport.gameVersion}`
                         : ""}

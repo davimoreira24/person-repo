@@ -6,6 +6,7 @@ import { votes, votingSessions, matches, matchAwards, players, matchPlayers } fr
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { applyMatchCompletionScores } from "@/lib/match/apply-match-scores";
+import { notifyMatchResultToDiscord } from "@/lib/discord/result-message";
 
 const createVotingSessionSchema = z.object({
   matchId: z.number(),
@@ -173,6 +174,7 @@ export async function finalizeVotingAction(votingSessionId: string) {
   // Use transaction to update everything atomically
   await db.transaction(async (tx) => {
     await applyMatchCompletionScores(tx, {
+      matchId: session.matchId,
       winnerTeam: session.winnerTeam as 1 | 2,
       mvpPlayerId,
       dudPlayerId,
@@ -216,6 +218,8 @@ export async function finalizeVotingAction(votingSessionId: string) {
       })
       .where(eq(votingSessions.id, votingSessionId));
   });
+
+  await notifyMatchResultToDiscord(session.matchId);
 
   revalidatePath(`/match/${session.matchId}`);
   revalidatePath(`/voting/${votingSessionId}`);

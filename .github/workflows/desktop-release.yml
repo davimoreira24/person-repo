@@ -1,0 +1,51 @@
+name: Person Desktop release
+
+on:
+  push:
+    tags: ["desktop-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - run: npm ci
+
+      - name: Conferir versão da tag
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "desktop-v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "A tag $GITHUB_REF_NAME não bate com a versão $version do desktop/package.json."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - run: npm run dist
+
+      - name: Publicar no GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "release/Person-Desktop-Setup-$VERSION.exe" release/Person-Desktop-Setup.exe
+          gh release create "$GITHUB_REF_NAME" \
+            --title "Person Desktop $VERSION" \
+            --notes "Instale o Person-Desktop-Setup.exe. Quem já tem o app recebe a atualização sozinho." \
+            --latest \
+            "release/Person-Desktop-Setup-$VERSION.exe" \
+            "release/Person-Desktop-Setup-$VERSION.exe.blockmap" \
+            release/Person-Desktop-Setup.exe \
+            release/latest.yml

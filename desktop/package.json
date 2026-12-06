@@ -1,0 +1,27 @@
+{
+  "name": "person-desktop",
+  "productName": "Person Desktop",
+  "version": "0.1.0",
+  "description": "Person dos Crias no Windows: abre o site e manda o resultado das personalizadas sozinho.",
+  "author": "Person dos Crias",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "npm run build && electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "send-sample": "node scripts/send-sample-report.mjs",
+    "dist": "npm run build && electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "league-connect": "^6.0.0-rc13"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.9.3"
+  }
+}

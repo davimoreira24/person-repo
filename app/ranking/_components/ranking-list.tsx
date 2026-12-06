@@ -11,11 +11,13 @@ import {
   getPlayerSoloRankLabel,
 } from "@/lib/riot/display";
 import { Trophy, Medal, Award } from "lucide-react";
+import { ClownBadge } from "@/components/clown-badge";
 
 export type RankingListPlayer = Player & { careerStats: PlayerCareerStats };
 
 interface RankingListProps {
   players: RankingListPlayer[];
+  clownPlayerId?: number | null;
 }
 
 function getInitials(name: string) {
@@ -73,7 +75,7 @@ function getRankStyles(position: number) {
   }
 }
 
-export function RankingList({ players }: RankingListProps) {
+export function RankingList({ players, clownPlayerId = null }: RankingListProps) {
   const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -120,19 +122,22 @@ export function RankingList({ players }: RankingListProps) {
                 )}
               </div>
 
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/20 shadow-lg transition-transform group-hover:scale-110">
-                {player.photoUrl ? (
-                  <Image
-                    src={player.photoUrl}
-                    alt={player.name}
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-white/10 to-white/5 text-xl font-bold text-white/30">
-                    {getInitials(player.name)}
-                  </div>
-                )}
+              <div className="relative shrink-0">
+                {player.id === clownPlayerId ? <ClownBadge size="sm" /> : null}
+                <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-white/20 shadow-lg transition-transform group-hover:scale-110">
+                  {player.photoUrl ? (
+                    <Image
+                      src={player.photoUrl}
+                      alt={player.name}
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-white/10 to-white/5 text-xl font-bold text-white/30">
+                      {getInitials(player.name)}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="flex flex-1 items-center justify-between gap-4">
@@ -140,6 +145,11 @@ export function RankingList({ players }: RankingListProps) {
                   <h3 className="font-display text-2xl font-bold tracking-tight text-white">
                     {player.name}
                   </h3>
+                  {player.customTitle ? (
+                    <span className="text-xs font-semibold italic text-[#FFD700]/85">
+                      “{player.customTitle}”
+                    </span>
+                  ) : null}
                   {getPlayerSoloRankLabel(player) ? (
                     <span className="text-xs text-primary/90">
                       {getPlayerSoloRankLabel(player)}

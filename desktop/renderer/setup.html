@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'" />
+    <title>Person Desktop</title>
+    <link rel="stylesheet" href="setup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="../assets/icon.png" alt="" />
+        <div>
+          <span class="eyebrow">Person dos Crias</span>
+          <h1>Person Desktop</h1>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>League of Legends</h2>
+        <p id="lol-status" class="status">Esperando o cliente abrir…</p>
+      </section>
+
+      <section class="card">
+        <h2>Sua carteira</h2>
+        <p id="person-status" class="status">Não pareado.</p>
+
+        <form id="pair-form">
+          <label for="link">Cole o link da sua carteira</label>
+          <input id="link" type="url" placeholder="https://…/carteira/…" autocomplete="off" required />
+          <button type="submit" id="pair-button">Parear</button>
+          <p id="pair-error" class="error" hidden></p>
+          <p class="hint">
+            O link fica criptografado neste PC. É ele que diz ao Person quem você é, então não
+            compartilhe.
+          </p>
+        </form>
+
+        <div id="paired-actions" hidden>
+          <button type="button" id="open-person">Abrir o Person</button>
+          <button type="button" id="unpair" class="ghost">Trocar de carteira</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Último envio</h2>
+        <p id="last-report" class="status muted">Nenhuma partida enviada ainda.</p>
+        <p class="hint">
+          Quando uma personalizada 5x5 termina, o app lê a tela de fim de jogo e manda vencedor,
+          campeões e KDA pro Person. Fica rodando na bandeja, perto do relógio.
+        </p>
+      </section>
+
+      <footer id="version"></footer>
+    </main>
+    <script src="setup.js"></script>
+  </body>
+</html>

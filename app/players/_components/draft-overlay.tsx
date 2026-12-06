@@ -28,15 +28,27 @@ type Phase = "captains" | "first-picker" | "drafting" | "ready";
 
 type PickEntry = { team: 1 | 2; playerId: number };
 
-function rollCaptains(playerList: Player[]): {
+/** Quem comprou ticket de capitão (ordem de compra) entra primeiro; o resto é sorteado. */
+function rollCaptains(
+  playerList: Player[],
+  captainQueue: number[],
+): {
   captainOne: Player;
   captainTwo: Player;
 } {
-  const [i1, i2] = pickDistinctIndexes(playerList.length, 2);
-  return {
-    captainOne: playerList[i1!]!,
-    captainTwo: playerList[i2!]!,
-  };
+  const inLobby = new Set(playerList.map((p) => p.id));
+  const prioritized = captainQueue
+    .filter((id, i) => inLobby.has(id) && captainQueue.indexOf(id) === i)
+    .slice(0, 2)
+    .map((id) => playerList.find((p) => p.id === id)!);
+
+  const rest = playerList.filter((p) => !prioritized.includes(p));
+  const randomPicks = pickDistinctIndexes(rest.length, 2 - prioritized.length).map(
+    (i) => rest[i]!,
+  );
+  const pair = [...prioritized, ...randomPicks];
+  if (pickRandomIndex(2) === 1) pair.reverse();
+  return { captainOne: pair[0]!, captainTwo: pair[1]! };
 }
 
 export type DraftResult = {
@@ -48,6 +60,7 @@ export type DraftResult = {
 
 type DraftOverlayProps = {
   players: Player[];
+  captainQueue?: number[];
   onCancel: () => void;
   onConfirm: (result: DraftResult) => void;
   isSubmitting?: boolean;
@@ -55,6 +68,7 @@ type DraftOverlayProps = {
 
 export function DraftOverlay({
   players,
+  captainQueue = [],
   onCancel,
   onConfirm,
   isSubmitting = false,
@@ -81,7 +95,7 @@ export function DraftOverlay({
     setPickHistory([]);
     setPhase("captains");
     const t = window.setTimeout(() => {
-      const { captainOne: c1, captainTwo: c2 } = rollCaptains(players);
+      const { captainOne: c1, captainTwo: c2 } = rollCaptains(players, captainQueue);
       setCaptainOneId(c1.id);
       setCaptainTwoId(c2.id);
       setTeam1Ids([c1.id]);

@@ -19,6 +19,8 @@ import { partitionTenPlayersByScore } from "@/lib/matchmaking/balance-teams";
 import { assignTeamLaneOrderAvoidingRepeat } from "@/lib/matchmaking/improved-lanes";
 import { shuffle } from "@/lib/matchmaking/shuffle-crypto";
 import { getLastLaneIndexByPlayerId } from "@/lib/queries/last-lane";
+import { getCurrentSeasonId } from "@/lib/queries/seasons";
+import { consumeCaptainTickets } from "@/lib/coins/captain";
 import {
   buildCardRevealPayload,
   pickRandomActiveGameCard,
@@ -27,6 +29,7 @@ import {
 import { isRandomOnlyLobbyPeriod } from "@/lib/random-only-lobby-window";
 import { applyMatchCompletionScores } from "@/lib/match/apply-match-scores";
 import { notifyMatchTeamsToDiscord } from "@/lib/discord/teams-message";
+import { notifyMatchResultToDiscord } from "@/lib/discord/result-message";
 import {
   fetchRiotPlayerSnapshot,
   parseRiotIdInput,
@@ -456,6 +459,7 @@ export async function createMatchAction(input: unknown) {
   const [match] = await db
     .insert(matches)
     .values({
+      seasonId: await getCurrentSeasonId(),
       gameMode: MATCH_GAME_CLASSIC,
       championsRandom,
       selectedGameCardId,
@@ -559,6 +563,7 @@ export async function createDraftMatchAction(input: unknown) {
   const [match] = await db
     .insert(matches)
     .values({
+      seasonId: await getCurrentSeasonId(),
       gameMode: MATCH_GAME_DRAFT,
       championsRandom,
       selectedGameCardId,
@@ -578,11 +583,15 @@ export async function createDraftMatchAction(input: unknown) {
     championName: championAssignments ? championAssignments[index]!.name : null,
   }));
 
-  await db.insert(matchPlayers).values(entries);
+  await db.transaction(async (tx) => {
+    await tx.insert(matchPlayers).values(entries);
+    await consumeCaptainTickets(tx, match.id, [captainOneId, captainTwoId]);
+  });
 
   await notifyMatchTeamsToDiscord(match.id);
 
   revalidatePath(`/match/${match.id}`);
+  revalidatePath("/players");
   if (championsRandom) {
     revalidatePath("/analytics/campeoes");
   }
@@ -733,6 +742,7 @@ export async function completeMatchAction(input: unknown) {
     ]);
 
     await applyMatchCompletionScores(tx, {
+      matchId,
       winnerTeam,
       mvpPlayerId,
       dudPlayerId,
@@ -744,6 +754,8 @@ export async function completeMatchAction(input: unknown) {
       })),
     });
   });
+
+  await notifyMatchResultToDiscord(matchId);
 
   revalidatePath("/players");
   revalidatePath(`/match/${matchId}`);
@@ -863,6 +875,7 @@ export async function replayMatchAction(input: unknown) {
   const [newMatch] = await db
     .insert(matches)
     .values({
+      seasonId: await getCurrentSeasonId(),
       gameMode: isDraftSource ? MATCH_GAME_DRAFT : MATCH_GAME_CLASSIC,
       championsRandom,
       selectedGameCardId,

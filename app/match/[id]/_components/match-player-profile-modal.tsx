@@ -11,6 +11,7 @@ import {
   soloWinrate,
 } from "@/lib/riot/client";
 import { X } from "lucide-react";
+import { ClownBadge } from "@/components/clown-badge";
 
 const ProfileCard = dynamic(
   () => import("@/components/react-bits/ProfileCard").then((m) => m.default),
@@ -19,11 +20,13 @@ const ProfileCard = dynamic(
 
 type MatchPlayerProfileModalProps = {
   player: MatchTeamPlayer | null;
+  isClown?: boolean;
   onClose: () => void;
 };
 
 export function MatchPlayerProfileModal({
   player,
+  isClown = false,
   onClose,
 }: MatchPlayerProfileModalProps) {
   const router = useRouter();
@@ -71,15 +74,19 @@ export function MatchPlayerProfileModal({
               <X className="h-4 w-4" />
             </button>
 
+            <div className="relative">
+            {isClown ? <ClownBadge size="lg" /> : null}
             <ProfileCard
               avatarUrl={player.photoUrl ?? undefined}
               miniAvatarUrl={player.photoUrl ?? undefined}
               name={player.name}
               title={
-                soloRank ??
-                (player.championName
-                  ? `Jogando de ${player.championName}`
-                  : "Person dos Crias")
+                isClown
+                  ? "🤡 Palhaço da semana"
+                  : soloRank ??
+                    (player.championName
+                      ? `Jogando de ${player.championName}`
+                      : "Person dos Crias")
               }
               handle={
                 riotId?.replace("#", "") ??
@@ -114,6 +121,7 @@ export function MatchPlayerProfileModal({
               }}
               className="mx-auto"
             />
+            </div>
 
             {champs.length === 0 ? (
               <p className="text-center text-xs text-white/40">

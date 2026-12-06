@@ -1,0 +1,27 @@
+appId: com.persondoscrias.desktop
+productName: Person Desktop
+artifactName: Person-Desktop-Setup-${version}.${ext}
+npmRebuild: false
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - renderer/**
+  - assets/**
+  - package.json
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: true
+  shortcutName: Person Desktop
+# Releases saem com tag desktop-v*, que o provedor "github" não entende; o
+# /releases/latest/download do GitHub redireciona pra release mais nova.
+publish:
+  provider: generic
+  url: https://github.com/davimoreira24/person-repo/releases/latest/download

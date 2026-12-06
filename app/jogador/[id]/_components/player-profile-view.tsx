@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { PlayerRiotStats } from "@/components/player-riot-stats";
+import { ClownBadge } from "@/components/clown-badge";
 import type { PlayerProfile } from "@/lib/queries/player-profile";
 import {
   getPlayerRiotIdLabel,
@@ -88,7 +89,14 @@ type PlayerProfileViewProps = {
 };
 
 export function PlayerProfileView({ profile }: PlayerProfileViewProps) {
-  const { player, rankPosition, totalPlayers, careerStats } = profile;
+  const {
+    player,
+    rankPosition,
+    totalPlayers,
+    careerStats,
+    currentSeasonId,
+    isWeeklyClown,
+  } = profile;
   const theme = themeForRank(rankPosition);
   const isChampion = rankPosition === 1;
   const riotId = getPlayerRiotIdLabel(player);
@@ -101,7 +109,11 @@ export function PlayerProfileView({ profile }: PlayerProfileViewProps) {
 
   return (
     <div className="relative isolate min-h-dvh overflow-x-hidden bg-[#05070f]">
-      <ProfileBackground playerId={player.id} rankPosition={rankPosition} />
+      <ProfileBackground
+        playerId={player.id}
+        rankPosition={rankPosition}
+        isWeeklyClown={isWeeklyClown}
+      />
 
       <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 pb-28 pt-28">
         <Link
@@ -142,7 +154,9 @@ export function PlayerProfileView({ profile }: PlayerProfileViewProps) {
             </span>
 
             <div className="relative">
-              {isChampion ? (
+              {isWeeklyClown ? (
+                <ClownBadge size="lg" />
+              ) : isChampion ? (
                 <motion.div
                   className="absolute -top-7 left-1/2 z-10 -translate-x-1/2 sm:-top-8"
                   animate={{ y: [0, -4, 0], rotate: [-6, -2, -6] }}
@@ -191,6 +205,16 @@ export function PlayerProfileView({ profile }: PlayerProfileViewProps) {
               >
                 {player.name}
               </h1>
+              {isWeeklyClown ? (
+                <p className="text-sm font-bold uppercase tracking-[0.25em] text-red-400">
+                  Palhaço da semana
+                </p>
+              ) : null}
+              {player.customTitle ? (
+                <p className="text-sm font-semibold italic text-[#FFD700]/90">
+                  “{player.customTitle}”
+                </p>
+              ) : null}
               {riotId ? (
                 <p className="text-sm text-white/60">{riotId}</p>
               ) : (
@@ -221,6 +245,19 @@ export function PlayerProfileView({ profile }: PlayerProfileViewProps) {
               playerId={player.id}
               hasRiotId={Boolean(riotId)}
             />
+
+            {currentSeasonId ? (
+              <Link
+                href={`/temporadas/${currentSeasonId}/retrospectiva/${player.id}`}
+                className={buttonStyles({
+                  variant: "outline",
+                  className: "gap-2 bg-black/40 backdrop-blur",
+                })}
+              >
+                <Sparkles className="h-4 w-4" />
+                Minha retrospectiva
+              </Link>
+            ) : null}
           </div>
         </motion.section>
 

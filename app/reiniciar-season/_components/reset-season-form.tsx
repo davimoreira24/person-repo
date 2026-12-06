@@ -25,6 +25,17 @@ export function ResetSeasonForm() {
   return (
     <form action={handleSubmit} className="flex max-w-lg flex-col gap-4">
       <label className="flex flex-col gap-2 text-sm text-white/70">
+        Nome da nova season
+        <input
+          name="seasonName"
+          type="text"
+          autoComplete="off"
+          maxLength={120}
+          placeholder="Ex.: Season 2"
+          className="rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white placeholder:text-white/25"
+        />
+      </label>
+      <label className="flex flex-col gap-2 text-sm text-white/70">
         Confirmação (digite exatamente)
         <input
           name="confirm"
@@ -52,8 +63,8 @@ export function ResetSeasonForm() {
       ) : null}
       {done ? (
         <p className="text-sm text-emerald-300">
-          Season reiniciada: partidas e PDLs zerados. Cadastro de jogadores foi
-          mantido.
+          Season encerrada e arquivada em /temporadas. Nova season aberta com
+          PDLs zerados.
         </p>
       ) : null}
       <button
@@ -61,7 +72,7 @@ export function ResetSeasonForm() {
         disabled={pending}
         className={buttonStyles({ variant: "destructive", className: "w-fit" })}
       >
-        {pending ? "Reiniciando…" : "Zerar season (irreversível)"}
+        {pending ? "Encerrando…" : "Encerrar season e começar a próxima"}
       </button>
     </form>
   );

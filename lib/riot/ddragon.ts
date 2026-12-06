@@ -13,6 +13,8 @@ type ChampionJson = {
 };
 
 export type ChampionMeta = {
+  /** Id interno do Data Dragon (ex.: "MonkeyKing"), o mesmo do SKIN do replay. */
+  id: string;
   name: string;
   icon: string;
 };
@@ -49,6 +51,7 @@ async function fetchChampionIdRecord(): Promise<Record<string, ChampionMeta>> {
   const record: Record<string, ChampionMeta> = {};
   for (const champ of Object.values(json.data)) {
     record[String(Number(champ.key))] = {
+      id: champ.id,
       name: champ.name,
       icon: `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${champ.image.full}`,
     };
@@ -58,7 +61,7 @@ async function fetchChampionIdRecord(): Promise<Record<string, ChampionMeta>> {
 
 const getChampionIdRecord = unstable_cache(
   fetchChampionIdRecord,
-  ["ddragon-champion-id-record-ptbr"],
+  ["ddragon-champion-id-record-ptbr-v2"],
   { revalidate: 86_400 },
 );
 

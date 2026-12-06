@@ -1,6 +1,7 @@
 import { and, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { matchPlayers, matches, players } from "@/lib/db/schema";
+import { matchesSeasonFilter } from "@/lib/queries/players";
 
 export type ChampionWinRateRow = {
   championKey: string;
@@ -12,6 +13,7 @@ export type ChampionWinRateRow = {
 
 /** Win rate por campeão só em partidas encerradas com modo aleatório (há champion_key). */
 export async function getChampionWinRates(): Promise<ChampionWinRateRow[]> {
+  const seasonFilter = await matchesSeasonFilter();
   const rows = await db
     .select({
       championKey: matchPlayers.championKey,
@@ -25,6 +27,7 @@ export async function getChampionWinRates(): Promise<ChampionWinRateRow[]> {
       and(
         isNotNull(matchPlayers.championKey),
         isNotNull(matches.winnerTeam),
+        seasonFilter,
       ),
     );
 
@@ -73,6 +76,7 @@ export type PlayerChampionStat = {
 export async function getChampionPlayerLeaderboards(): Promise<
   Record<string, PlayerChampionStat[]>
 > {
+  const seasonFilter = await matchesSeasonFilter();
   const rows = await db
     .select({
       championKey: matchPlayers.championKey,
@@ -88,6 +92,7 @@ export async function getChampionPlayerLeaderboards(): Promise<
       and(
         isNotNull(matchPlayers.championKey),
         isNotNull(matches.winnerTeam),
+        seasonFilter,
       ),
     );
 

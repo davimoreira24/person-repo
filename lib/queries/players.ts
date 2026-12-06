@@ -7,6 +7,17 @@ import {
   matches,
   players,
 } from "@/lib/db/schema";
+import { getCurrentSeasonId } from "@/lib/queries/seasons";
+
+/**
+ * `undefined` = season atual; `null` = todas as seasons; número = season específica.
+ * Sem season cadastrada, não filtra.
+ */
+export async function matchesSeasonFilter(seasonId?: number | null) {
+  const resolved =
+    seasonId === undefined ? await getCurrentSeasonId() : seasonId;
+  return resolved == null ? undefined : eq(matches.seasonId, resolved);
+}
 
 export async function getPlayers() {
   const data = await db
@@ -32,9 +43,10 @@ const emptyCareerStats = (): PlayerCareerStats => ({
 });
 
 /** Vitórias/derrotas em partidas com `winner_team` definido; MVPs e piores via `match_awards`. */
-export async function getPlayerCareerStatsMap(): Promise<
-  Map<number, PlayerCareerStats>
-> {
+export async function getPlayerCareerStatsMap(
+  seasonId?: number | null,
+): Promise<Map<number, PlayerCareerStats>> {
+  const seasonFilter = await matchesSeasonFilter(seasonId);
   const matchPartRows = await db
     .select({
       playerId: matchPlayers.playerId,
@@ -43,7 +55,7 @@ export async function getPlayerCareerStatsMap(): Promise<
     })
     .from(matchPlayers)
     .innerJoin(matches, eq(matchPlayers.matchId, matches.id))
-    .where(isNotNull(matches.winnerTeam));
+    .where(and(isNotNull(matches.winnerTeam), seasonFilter));
 
   const stats = new Map<number, PlayerCareerStats>();
 
@@ -73,7 +85,7 @@ export async function getPlayerCareerStatsMap(): Promise<
     })
     .from(matchAwards)
     .innerJoin(matches, eq(matchAwards.matchId, matches.id))
-    .where(isNotNull(matches.winnerTeam));
+    .where(and(isNotNull(matches.winnerTeam), seasonFilter));
 
   for (const row of awardRows) {
     const s = touch(row.playerId);
@@ -104,6 +116,7 @@ export async function getCurrentWinAndLossStreakByPlayerIds(
     return { wins, losses };
   }
 
+  const seasonFilter = await matchesSeasonFilter();
   const rows = await db
     .select({
       playerId: matchPlayers.playerId,
@@ -119,6 +132,7 @@ export async function getCurrentWinAndLossStreakByPlayerIds(
         inArray(matchPlayers.playerId, playerIds),
         isNotNull(matches.winnerTeam),
         isNotNull(matches.completedAt),
+        seasonFilter,
       ),
     );
 
@@ -225,6 +239,7 @@ export interface MatchWithTeams {
   loadoutCompletedAt: Date | null;
   roflImportedAt: Date | null;
   gameLengthMs: number | null;
+  aiRecap: string | null;
   /** Cartinha sorteada para esta partida (se a lobby tinha “cartas ativas”). */
   selectedCard: MatchSelectedCard | null;
   awards: {
@@ -249,6 +264,7 @@ export async function getMatchById(matchId: number): Promise<MatchWithTeams | nu
       loadoutCompletedAt: matches.loadoutCompletedAt,
       roflImportedAt: matches.roflImportedAt,
       gameLengthMs: matches.gameLengthMs,
+      aiRecap: matches.aiRecap,
       selectedGameCardId: matches.selectedGameCardId,
       cardSlug: gameCards.slug,
       cardTitle: gameCards.title,
@@ -373,6 +389,7 @@ export async function getMatchById(matchId: number): Promise<MatchWithTeams | nu
     loadoutCompletedAt: matchInfo.loadoutCompletedAt ?? null,
     roflImportedAt: matchInfo.roflImportedAt ?? null,
     gameLengthMs: matchInfo.gameLengthMs ?? null,
+    aiRecap: matchInfo.aiRecap ?? null,
     selectedCard,
     awards: awardMap,
     teams,
@@ -405,6 +422,7 @@ export type MatchHistoryEntry = {
 export async function getCompletedMatchesHistory(
   limit = 200,
 ): Promise<MatchHistoryEntry[]> {
+  const seasonFilter = await matchesSeasonFilter();
   const completed = await db
     .select({
       id: matches.id,
@@ -414,7 +432,7 @@ export async function getCompletedMatchesHistory(
       championsRandom: matches.championsRandom,
     })
     .from(matches)
-    .where(isNotNull(matches.winnerTeam))
+    .where(and(isNotNull(matches.winnerTeam), seasonFilter))
     .orderBy(desc(matches.completedAt))
     .limit(limit);
 

@@ -8,6 +8,7 @@ import { PoopStreakBorder } from "@/components/poop-streak-border";
 import { cn } from "@/lib/utils";
 import type { MatchTeamPlayer, MatchWithTeams } from "@/lib/queries/players";
 import { MatchPlayerProfileModal } from "./match-player-profile-modal";
+import { ClownBadge } from "@/components/clown-badge";
 
 /** Vitórias seguidas mínimas para ativar a borda elétrica (dourada). */
 const WIN_STREAK_FOR_ELECTRIC_BORDER = 3;
@@ -96,6 +97,7 @@ interface LolPlayerCardProps {
   team: 1 | 2;
   index: number;
   poopRoastWord?: string;
+  isClown?: boolean;
   onOpenProfile: (player: MatchTeamPlayer) => void;
 }
 
@@ -104,6 +106,7 @@ function LolPlayerCard({
   team,
   index,
   poopRoastWord,
+  isClown = false,
   onOpenProfile,
 }: LolPlayerCardProps) {
   const isBlueSide = team === 1;
@@ -221,6 +224,11 @@ function LolPlayerCard({
         )}
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
         <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/60 via-black/10 to-transparent opacity-70" />
+        {isClown ? (
+          <div className="absolute bottom-12 right-6 z-20">
+            <ClownBadge size="md" />
+          </div>
+        ) : null}
       </div>
 
       <div className="relative z-10 flex flex-col gap-2 border-t border-white/10 bg-black/80 px-3 py-2">
@@ -295,11 +303,13 @@ interface TeamDisplayProps {
   match: MatchWithTeams;
   /** Palavra “amuleto” por jogador (só quem tem 3+ derrotas seguidas). */
   poopRoastByPlayerId: Record<number, string>;
+  clownPlayerId?: number | null;
 }
 
 export function TeamDisplay({
   match,
   poopRoastByPlayerId,
+  clownPlayerId = null,
 }: TeamDisplayProps) {
   const [selectedPlayer, setSelectedPlayer] = useState<MatchTeamPlayer | null>(
     null,
@@ -361,6 +371,7 @@ export function TeamDisplay({
               team={1}
               index={index}
               poopRoastWord={poopRoastByPlayerId[player.playerId]}
+              isClown={player.playerId === clownPlayerId}
               onOpenProfile={setSelectedPlayer}
             />
           ))}
@@ -382,6 +393,7 @@ export function TeamDisplay({
               team={2}
               index={index}
               poopRoastWord={poopRoastByPlayerId[player.playerId]}
+              isClown={player.playerId === clownPlayerId}
               onOpenProfile={setSelectedPlayer}
             />
           ))}
@@ -389,6 +401,7 @@ export function TeamDisplay({
 
         <MatchPlayerProfileModal
           player={selectedPlayer}
+          isClown={selectedPlayer?.playerId === clownPlayerId}
           onClose={() => setSelectedPlayer(null)}
         />
       </div>
