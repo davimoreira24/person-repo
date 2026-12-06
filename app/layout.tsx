@@ -64,7 +64,7 @@ export default function RootLayout({
         <div className="relative flex min-h-dvh flex-col overflow-x-hidden">
           <SiteHeader />
           <SeasonCountdown variant="banner" />
-          <main className="relative z-10 flex-1">{children}</main>
+          <main className="flex-1">{children}</main>
           <RiotDisclaimer />
         </div>
       </body>
