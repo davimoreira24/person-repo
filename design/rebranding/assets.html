@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: transparent; font-family: "Space Grotesk", sans-serif; }
+  .asset { display: none; }
+  body[data-a="icon"] #icon, body[data-a="icon-small"] #icon-small, body[data-a="apple"] #apple, body[data-a="og"] #og { display: block; }
+
+  #icon, #icon-small { width: 512px; height: 512px; }
+  #apple { width: 180px; height: 180px; background: #F2ECDF; display: grid; place-items: center; }
+  #apple.asset { display: none; } body[data-a="apple"] #apple { display: grid; }
+
+  #og { width: 1200px; height: 630px; background: #F2ECDF; position: relative; overflow: hidden;
+    background-image: radial-gradient(rgba(21,20,20,.12) 2px, transparent 2px); background-size: 28px 28px; }
+  .og-inner { position: absolute; inset: 56px 64px; display: flex; flex-direction: column; justify-content: space-between; }
+  .og-brand { display: flex; align-items: center; gap: 18px; font: 800 44px/1 "Bricolage Grotesque"; letter-spacing: -.04em; color: #151414; }
+  .og-title { font: 800 104px/.98 "Bricolage Grotesque"; letter-spacing: -.035em; color: #151414; max-width: 900px; }
+  .og-title em { font-style: normal; display: inline-block; background: #FFD23F; border: 5px solid #151414; border-radius: 22px; padding: 0 18px; transform: rotate(-2deg); box-shadow: 8px 8px 0 #151414; }
+  .og-foot { display: flex; gap: 14px; }
+  .og-chip { font: 700 24px "Space Grotesk"; padding: 10px 20px; border: 4px solid #151414; border-radius: 999px; background: #fff; color: #151414; }
+  .og-chip.pink { background: #FF3E8A; color: #fff; }
+  .og-chip.blue { background: #DCE3FF; }
+  .og-chip.mint { background: #C9F2D9; }
+  .og-sticker { position: absolute; right: 70px; top: 120px; width: 230px; height: 230px; border-radius: 50%; background: #2D5BFF; border: 5px solid #151414;
+    box-shadow: 8px 8px 0 #151414; color: #fff; display: grid; place-items: center; text-align: center; font: 800 40px/1 "Bricolage Grotesque"; transform: rotate(12deg); }
+</style>
+</head>
+<body>
+  <svg id="icon" class="asset" viewBox="0 0 44 44">
+    <g transform="rotate(-8 22 22)">
+      <circle cx="22" cy="22" r="19.6" fill="#FF3E8A" stroke="#151414" stroke-width="2.6"/>
+      <text x="22" y="28.4" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="17.5" letter-spacing="-0.5" fill="#fff">pdc</text>
+    </g>
+  </svg>
+  <svg id="icon-small" class="asset" viewBox="0 0 44 44">
+    <circle cx="22" cy="22" r="20" fill="#FF3E8A" stroke="#151414" stroke-width="3.4"/>
+    <text x="22.5" y="31.5" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="30" fill="#fff">p</text>
+  </svg>
+  <div id="apple" class="asset">
+    <svg width="150" height="150" viewBox="0 0 44 44">
+      <g transform="rotate(-8 22 22)">
+        <circle cx="22" cy="22" r="19.6" fill="#FF3E8A" stroke="#151414" stroke-width="2.6"/>
+        <text x="22" y="28.4" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="17.5" letter-spacing="-0.5" fill="#fff">pdc</text>
+      </g>
+    </svg>
+  </div>
+  <div id="og" class="asset">
+    <div class="og-inner">
+      <div class="og-brand">
+        <svg width="72" height="72" viewBox="0 0 44 44"><g transform="rotate(-8 22 22)"><circle cx="22" cy="22" r="19.6" fill="#FF3E8A" stroke="#151414" stroke-width="2.6"/><text x="22" y="28.4" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="17.5" letter-spacing="-0.5" fill="#fff">pdc</text></g></svg>
+        person dos crias
+      </div>
+      <div class="og-title">Monta o time, <em>aposta</em> e zoa quem perder.</div>
+      <div class="og-foot">
+        <span class="og-chip pink">personalizadas de LoL</span>
+        <span class="og-chip blue">ranking</span>
+        <span class="og-chip mint">apostas</span>
+        <span class="og-chip">resultado automático</span>
+      </div>
+    </div>
+    <div class="og-sticker">season<br/>2 tá<br/>on</div>
+  </div>
+  <script>document.body.dataset.a = new URLSearchParams(location.search).get("a") || "icon";</script>
+</body>
+</html>

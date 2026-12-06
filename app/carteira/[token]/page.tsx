@@ -33,7 +33,7 @@ export default async function CarteiraPage({ params }: CarteiraPageProps) {
   }
 
   return (
-    <section className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 pb-20 pt-28">
+    <section className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 pb-20 pt-12">
       <WalletClient token={params.token} wallet={wallet} banOptions={banOptions} />
     </section>
   );

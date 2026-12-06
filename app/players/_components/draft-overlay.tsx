@@ -194,25 +194,27 @@ export function DraftOverlay({
   return (
     <motion.div
       key="draft-root"
-      className="fixed inset-0 z-[90] flex flex-col bg-[#04070f]/96 backdrop-blur-md"
+      className="fixed inset-0 z-[90] flex flex-col bg-paper"
+      style={{
+        backgroundImage:
+          "radial-gradient(rgb(var(--dot) / var(--dot-alpha)) 1.2px, transparent 1.2px)",
+        backgroundSize: "18px 18px",
+      }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
     >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/4 top-0 h-[120%] w-px bg-gradient-to-b from-transparent via-primary/25 to-transparent" />
-        <div className="absolute right-1/4 top-0 h-[120%] w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent" />
-      </div>
-
-      <header className="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
-        <div className="flex items-center gap-2">
-          <Swords className="h-5 w-5 text-primary" />
-          <span className="font-display text-lg tracking-wide text-white">
+      <header className="flex items-center justify-between gap-4 border-b-pop border-line bg-surface px-6 py-3">
+        <div className="flex items-center gap-3">
+          <span className="grid h-9 w-9 -rotate-6 place-items-center rounded-xl border-2 border-line bg-primary text-pure-white shadow-pop-sm">
+            <Swords className="h-4 w-4" />
+          </span>
+          <span className="font-display text-xl font-extrabold tracking-tight text-ink">
             Modo Draft
           </span>
           {phase === "drafting" ? (
-            <span className="ml-2 rounded-full border border-primary/35 bg-primary/10 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+            <span className="pop-chip rotate-2 bg-pop-yellow font-mono tabular-nums text-pure-black">
               {team1Ids.length + team2Ids.length} / 10
             </span>
           ) : null}
@@ -220,11 +222,11 @@ export function DraftOverlay({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-full p-2 text-white/55 transition hover:bg-white/10 hover:text-white"
+          className="grid h-9 w-9 place-items-center rounded-xl border-2 border-line bg-surface text-ink shadow-pop-sm transition-[transform,box-shadow,background-color] duration-100 hover:bg-tint-pink active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
           aria-label="Cancelar draft"
           disabled={isSubmitting}
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
       </header>
 
@@ -279,16 +281,16 @@ export function DraftOverlay({
                 />
               </div>
 
-              <div className="rounded-3xl border border-white/10 bg-black/30 p-4 sm:p-5">
+              <div className="pop-card p-4 sm:p-5">
                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <h3 className="font-display text-base text-white/90">
+                  <h3 className="font-display text-lg font-extrabold tracking-tight text-ink">
                     {phase === "drafting" ? (
                       <>
                         Vez do{" "}
                         <span
-                          className={
-                            currentPicker === 1 ? "text-primary" : "text-accent"
-                          }
+                          className={`inline-block -rotate-1 rounded-lg border-2 border-line px-2 text-pure-white ${
+                            currentPicker === 1 ? "bg-primary" : "bg-accent"
+                          }`}
                         >
                           {currentPicker === 1
                             ? captainOne?.name
@@ -301,8 +303,11 @@ export function DraftOverlay({
                     )}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs text-white/45">
-                      Restantes: {remaining.length}
+                    <span className="text-xs font-bold text-muted">
+                      Restantes:{" "}
+                      <span className="font-mono tabular-nums text-ink">
+                        {remaining.length}
+                      </span>
                     </span>
                     <Button
                       type="button"
@@ -310,7 +315,7 @@ export function DraftOverlay({
                       size="sm"
                       onClick={undoLastPick}
                       disabled={!canUndo}
-                      className="gap-1.5 border-white/15 text-white/85"
+                      className="gap-1.5"
                     >
                       <Undo2 className="h-3.5 w-3.5" />
                       Desfazer última
@@ -321,7 +326,7 @@ export function DraftOverlay({
                       size="sm"
                       onClick={resetDraft}
                       disabled={!canReset}
-                      className="gap-1.5 border-white/15 text-white/85"
+                      className="gap-1.5"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       Recomeçar draft
@@ -329,11 +334,11 @@ export function DraftOverlay({
                   </div>
                 </div>
                 {pickHistory.length === 0 && phase === "drafting" ? (
-                  <p className="mb-3 text-[11px] text-white/40">
+                  <p className="mb-3 text-xs text-muted">
                     Clicou errado? Use{" "}
-                    <span className="text-white/55">Desfazer última</span> após
-                    escolher. Para novos capitães, use{" "}
-                    <span className="text-white/55">Recomeçar draft</span>.
+                    <b className="text-ink">Desfazer última</b> após escolher.
+                    Para novos capitães, use{" "}
+                    <b className="text-ink">Recomeçar draft</b>.
                   </p>
                 ) : null}
 
@@ -344,7 +349,11 @@ export function DraftOverlay({
                       type="button"
                       onClick={() => onPickPlayer(p.id)}
                       disabled={phase !== "drafting" || isSubmitting}
-                      className={`group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-left transition hover:border-primary/45 hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-50`}
+                      className={`group flex items-center gap-3 rounded-pop border-pop border-line bg-surface p-3 text-left shadow-pop-sm transition-[transform,box-shadow,background-color] duration-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-pop ${
+                        currentPicker === 1
+                          ? "hover:bg-tint-pink"
+                          : "hover:bg-tint-lilac"
+                      } active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-pop-sm`}
                     >
                       <Avatar
                         src={p.photoUrl ?? undefined}
@@ -352,17 +361,17 @@ export function DraftOverlay({
                         size="md"
                       />
                       <div className="flex min-w-0 flex-col">
-                        <span className="truncate font-medium text-white">
+                        <span className="truncate font-display font-extrabold text-ink">
                           {p.name}
                         </span>
-                        <span className="text-[11px] text-white/45">
+                        <span className="font-mono text-[11px] tabular-nums text-muted">
                           Score {p.score}
                         </span>
                       </div>
                     </button>
                   ))}
                   {remaining.length === 0 ? (
-                    <div className="col-span-full text-center text-xs text-white/50">
+                    <div className="col-span-full text-center text-xs font-medium text-muted">
                       Sem jogadores restantes.
                     </div>
                   ) : null}
@@ -387,6 +396,7 @@ export function DraftOverlay({
                     team1Ids.length !== 5 ||
                     team2Ids.length !== 5
                   }
+                  size="lg"
                   className="min-w-[200px]"
                 >
                   {isSubmitting ? (
@@ -427,31 +437,29 @@ function TeamColumn({
   isActive,
   lastPickedId = null,
 }: TeamColumnProps) {
-  const accentBorder =
-    accent === "primary" ? "border-primary/35" : "border-accent/35";
-  const accentBg = accent === "primary" ? "bg-primary/[0.05]" : "bg-accent/[0.05]";
-  const accentText = accent === "primary" ? "text-primary" : "text-accent";
+  const accentBg = accent === "primary" ? "bg-tint-pink" : "bg-tint-lilac";
+  const accentFill = accent === "primary" ? "bg-primary" : "bg-accent";
   const slots = Array.from({ length: 5 }, (_, i) => ids[i] ?? null);
 
   return (
     <motion.div
       animate={{
         scale: isActive ? 1.01 : 1,
-        boxShadow: isActive
-          ? "0 0 0 1px rgba(230,195,87,0.35), 0 0 32px rgba(230,195,87,0.18)"
-          : "0 0 0 0 rgba(0,0,0,0)",
+        rotate: isActive ? (accent === "primary" ? -0.4 : 0.4) : 0,
       }}
       transition={{ duration: 0.35 }}
-      className={`rounded-3xl border ${accentBorder} ${accentBg} p-4 sm:p-5`}
+      className={`rounded-pop border-pop border-line ${accentBg} p-4 transition-shadow sm:p-5 ${
+        isActive ? "shadow-pop-lg" : "shadow-pop"
+      }`}
     >
       <div className="mb-3 flex items-center justify-between">
         <span
-          className={`font-display text-base uppercase tracking-[0.25em] ${accentText}`}
+          className={`inline-block -rotate-2 rounded-lg border-2 border-line px-2.5 py-0.5 font-display text-base font-extrabold tracking-tight text-pure-white shadow-pop-sm ${accentFill}`}
         >
           {label}
         </span>
         {isActive ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+          <span className="pop-chip rotate-2 bg-pop-yellow text-pure-black">
             <Sparkles className="h-3 w-3" /> Vez deste time
           </span>
         ) : null}
@@ -464,15 +472,15 @@ function TeamColumn({
           return (
             <div
               key={`${label}-slot-${idx}`}
-              className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition ${
+              className={`flex items-center gap-3 rounded-xl px-3 py-2 transition ${
                 player
                   ? isLastPick
-                    ? "border-primary/45 bg-primary/10 ring-1 ring-primary/25"
-                    : "border-white/12 bg-black/35"
-                  : "border-dashed border-white/10 bg-black/15"
+                    ? "border-2 border-line bg-tint-yellow shadow-pop-sm"
+                    : "border-2 border-line bg-surface"
+                  : "border-2 border-dashed border-line/30"
               }`}
             >
-              <span className="w-6 shrink-0 text-center text-[11px] text-white/35">
+              <span className="w-6 shrink-0 text-center font-mono text-xs font-bold tabular-nums text-muted">
                 {idx + 1}
               </span>
               {player ? (
@@ -483,19 +491,23 @@ function TeamColumn({
                     size="sm"
                   />
                   <div className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm font-medium text-white">
+                    <span className="truncate text-sm font-bold text-ink">
                       {player.name}
                     </span>
-                    <span className="text-[10px] uppercase tracking-wide text-white/40">
+                    <span className="font-mono text-[10px] tabular-nums text-muted">
                       {isCaptain ? "Capitão" : `Score ${player.score}`}
                     </span>
                   </div>
                   {isCaptain ? (
-                    <Crown className="ml-auto h-4 w-4 text-primary" />
+                    <span className="ml-auto grid h-7 w-7 rotate-6 place-items-center rounded-full border-2 border-line bg-pop-yellow text-pure-black">
+                      <Crown className="h-3.5 w-3.5" />
+                    </span>
                   ) : null}
                 </>
               ) : (
-                <span className="text-xs text-white/30">Aguardando…</span>
+                <span className="text-xs font-medium text-muted">
+                  Aguardando…
+                </span>
               )}
             </div>
           );
@@ -530,11 +542,18 @@ function CaptainsReveal({
       transition={{ duration: 0.35 }}
     >
       <div className="flex w-full max-w-3xl flex-col items-center gap-8">
-        <p className="text-xs uppercase tracking-[0.4em] text-white/55">
-          {phase === "captains"
-            ? "Sorteando capitães…"
-            : "Quem começa o draft?"}
-        </p>
+        <h2 className="text-center font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          {phase === "captains" ? (
+            "Sorteando capitães…"
+          ) : (
+            <>
+              Quem começa o{" "}
+              <span className="inline-block -rotate-2 rounded-xl border-pop border-line bg-pop-yellow px-2 text-pure-black shadow-pop">
+                draft?
+              </span>
+            </>
+          )}
+        </h2>
 
         <div className="grid w-full grid-cols-2 gap-4 sm:gap-6">
           <CaptainSlot
@@ -555,7 +574,7 @@ function CaptainsReveal({
           />
         </div>
 
-        <p className="text-center text-xs text-white/45">
+        <p className="text-center text-sm text-muted">
           {phase === "captains"
             ? "Escolhendo aleatoriamente entre os 10 jogadores selecionados."
             : "O capitão sorteado escolhe primeiro. Depois alternam até completar 5x5."}
@@ -582,24 +601,22 @@ function CaptainSlot({
   isFirstPicker,
   accent,
 }: CaptainSlotProps) {
-  const accentText = accent === "primary" ? "text-primary" : "text-accent";
-  const accentBorder =
-    accent === "primary" ? "border-primary/45" : "border-accent/45";
-  const accentGlow =
-    accent === "primary"
-      ? "shadow-[0_0_42px_rgba(230,195,87,0.25)]"
-      : "shadow-[0_0_42px_rgba(42,148,244,0.25)]";
+  const accentBg = accent === "primary" ? "bg-tint-pink" : "bg-tint-lilac";
+  const accentFill = accent === "primary" ? "bg-primary" : "bg-accent";
 
   return (
     <motion.div
-      className={`relative flex aspect-[3/4] flex-col items-center justify-center overflow-hidden rounded-3xl border-2 ${accentBorder} bg-gradient-to-br from-[#0a1018] via-[#0a0e16] to-black p-4 ${accentGlow}`}
+      className={`relative flex aspect-[3/4] flex-col items-center justify-center overflow-hidden rounded-pop border-pop border-line ${accentBg} p-4 ${
+        isFirstPicker ? "shadow-pop-lg" : "shadow-pop"
+      }`}
       animate={{
         scale: isFirstPicker ? 1.04 : 1,
+        rotate: isFirstPicker ? (slot === 1 ? -1.5 : 1.5) : 0,
       }}
       transition={{ type: "spring", damping: 16, stiffness: 240 }}
     >
       <div
-        className={`absolute left-3 top-3 flex items-center gap-1 rounded-full border ${accentBorder} bg-black/45 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide ${accentText}`}
+        className={`absolute left-3 top-3 flex -rotate-2 items-center gap-1 rounded-lg border-2 border-line px-2.5 py-1 text-xs font-bold text-pure-white shadow-pop-sm ${accentFill}`}
       >
         <Shield className="h-3 w-3" /> Time {slot}
       </div>
@@ -612,7 +629,7 @@ function CaptainSlot({
 
       {isFirstPicker ? (
         <motion.div
-          className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-primary/55 bg-primary/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-primary"
+          className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-line bg-pop-yellow px-3 py-1 text-xs font-bold text-pure-black shadow-pop-sm"
           initial={{ y: 16, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: "spring", damping: 18, stiffness: 260 }}
@@ -633,32 +650,38 @@ function CaptainScrollerSpin({ names }: { names: string[] }) {
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center">
-      <div className="relative h-44 w-full overflow-hidden rounded-2xl border border-white/10 bg-black/50">
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-12 bg-gradient-to-b from-black to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-12 bg-gradient-to-t from-black to-transparent" />
-        <div className="pointer-events-none absolute left-0 right-0 top-1/2 z-20 h-[2px] -translate-y-1/2 bg-primary/70" />
-        <motion.ul
-          className="flex flex-col items-center gap-0"
-          initial={{ y: 0 }}
-          animate={{ y: -560 }}
-          transition={{
-            duration: 1.6,
-            ease: [0.12, 0.85, 0.22, 1],
+      <div className="relative h-44 w-full overflow-hidden rounded-xl border-pop border-line bg-surface">
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 h-11 -translate-y-1/2 border-y-2 border-line bg-pop-yellow/40" />
+        <div
+          className="absolute inset-0"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, transparent, black 25%, black 75%, transparent)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent, black 25%, black 75%, transparent)",
           }}
         >
-          {repeated.map((n, i) => (
-            <li
-              key={`${n}-${i}`}
-              className="flex h-11 w-full items-center justify-center text-sm uppercase tracking-wide text-white/85"
-            >
-              {n}
-            </li>
-          ))}
-        </motion.ul>
+          <motion.ul
+            className="flex flex-col items-center gap-0"
+            initial={{ y: 0 }}
+            animate={{ y: -560 }}
+            transition={{
+              duration: 1.6,
+              ease: [0.12, 0.85, 0.22, 1],
+            }}
+          >
+            {repeated.map((n, i) => (
+              <li
+                key={`${n}-${i}`}
+                className="flex h-11 w-full items-center justify-center font-display text-base font-extrabold tracking-tight text-ink"
+              >
+                {n}
+              </li>
+            ))}
+          </motion.ul>
+        </div>
       </div>
-      <span className="mt-3 text-[10px] uppercase tracking-[0.35em] text-white/40">
-        Sorteando…
-      </span>
+      <span className="pop-eyebrow mt-3 text-muted">Sorteando…</span>
     </div>
   );
 }
@@ -670,8 +693,7 @@ function CaptainCard({
   player: Player;
   accent: "primary" | "accent";
 }) {
-  const ringColor =
-    accent === "primary" ? "ring-primary/55" : "ring-accent/55";
+  const accentFill = accent === "primary" ? "bg-primary" : "bg-accent";
   return (
     <motion.div
       className="flex w-full flex-col items-center gap-3 px-4 text-center"
@@ -679,19 +701,23 @@ function CaptainCard({
       animate={{ scale: 1, opacity: 1, y: 0 }}
       transition={{ type: "spring", damping: 14, stiffness: 240 }}
     >
-      <div className={`rounded-full ring-4 ${ringColor}`}>
-        <Avatar
-          src={player.photoUrl ?? undefined}
-          alt={player.name}
-          size="lg"
-        />
+      <div className="relative">
+        <div className={`rounded-full border-pop border-line p-1 shadow-pop ${accentFill}`}>
+          <Avatar
+            src={player.photoUrl ?? undefined}
+            alt={player.name}
+            size="lg"
+          />
+        </div>
+        <span className="pop-sticker absolute -right-2 -top-2 h-9 w-9 rotate-12 bg-pop-yellow text-pure-black shadow-pop-sm">
+          <Crown className="h-4 w-4" />
+        </span>
       </div>
       <div className="flex flex-col items-center gap-1">
-        <Crown className="h-5 w-5 text-primary" />
-        <span className="font-display text-xl text-white">{player.name}</span>
-        <span className="text-[10px] uppercase tracking-[0.3em] text-white/45">
-          Capitão
+        <span className="font-display text-2xl font-extrabold tracking-tight text-ink">
+          {player.name}
         </span>
+        <span className="pop-eyebrow text-muted">Capitão</span>
       </div>
     </motion.div>
   );

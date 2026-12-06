@@ -6,7 +6,12 @@ import {
   MATCH_GAME_DRAFT,
   MATCH_GAME_RANDOM_CHAMPIONS,
 } from "@/lib/match-game-mode";
-import { postDiscordWebhook } from "@/lib/discord/webhook";
+import {
+  DISCORD_COLORS,
+  matchUrl,
+  postDiscordWebhook,
+  type DiscordMessage,
+} from "@/lib/discord/webhook";
 
 const LANE_LABELS = ["Topo", "Selva", "Meio", "Atirador", "Suporte"] as const;
 
@@ -23,23 +28,27 @@ export function formatMatchTeamsDiscordMessage(input: {
   championsRandom: boolean;
   teamOne: Array<{ laneLabel: string; name: string }>;
   teamTwo: Array<{ laneLabel: string; name: string }>;
-}): string {
+}): DiscordMessage {
   const mode = gameModeLabel(input.gameMode);
-  const randomNote = input.championsRandom ? " · Campeões aleatórios" : "";
+  const randomNote = input.championsRandom ? " · campeões aleatórios" : "";
 
-  const formatTeam = (
-    title: string,
-    rows: Array<{ laneLabel: string; name: string }>,
-  ) =>
-    [title, ...rows.map((r) => `${r.laneLabel} — ${r.name}`)].join("\n");
+  const formatTeam = (rows: Array<{ laneLabel: string; name: string }>) =>
+    rows.map((r) => `\`${r.laneLabel.padEnd(8)}\` **${r.name}**`).join("\n");
 
-  return [
-    `⚔️ Partida #${input.matchId} — ${mode}${randomNote}`,
-    "",
-    formatTeam("Time 1 (Azul)", input.teamOne),
-    "",
-    formatTeam("Time 2 (Vermelho)", input.teamTwo),
-  ].join("\n");
+  return {
+    embeds: [
+      {
+        title: `⚔️ Partida #${input.matchId} · ${mode}${randomNote}`,
+        description: "Times sorteados. Agora é com vocês: bora que a resenha vai ser boa.",
+        url: matchUrl(input.matchId),
+        color: DISCORD_COLORS.pink,
+        fields: [
+          { name: "🔵 Time 1 · Azul", value: formatTeam(input.teamOne), inline: true },
+          { name: "🔴 Time 2 · Vermelho", value: formatTeam(input.teamTwo), inline: true },
+        ],
+      },
+    ],
+  };
 }
 
 /**
@@ -93,7 +102,7 @@ export async function notifyMatchTeamsToDiscord(
         name: r.name,
       }));
 
-    const content = formatMatchTeamsDiscordMessage({
+    const message = formatMatchTeamsDiscordMessage({
       matchId: match.id,
       gameMode: match.gameMode,
       championsRandom: match.championsRandom === true,
@@ -101,7 +110,7 @@ export async function notifyMatchTeamsToDiscord(
       teamTwo: toLaneRows(teamTwoRows),
     });
 
-    await postDiscordWebhook(content);
+    await postDiscordWebhook(message);
   } catch (error) {
     console.error(`[discord] notifyMatchTeamsToDiscord(#${matchId}):`, error);
   }

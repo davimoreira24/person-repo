@@ -152,35 +152,52 @@ export function VotingInterface({
   const isCompleted = session.status === "completed";
 
   return (
-    <section className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 pb-20 pt-28">
-      <header className="flex flex-col gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-purple-500/10">
-            <Users className="h-7 w-7 text-purple-400" />
-          </div>
-          <div className="flex flex-col">
-            <h1 className="font-display text-3xl font-bold text-white">
-              Votação da Partida #{matchId}
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-6 pb-20 pt-10">
+      <header className="flex flex-col gap-5">
+        <div className="flex items-center gap-4">
+          <span className="pop-sticker h-16 w-16 shrink-0 -rotate-6 bg-tint-peach">
+            <Users className="h-8 w-8 text-ink" />
+          </span>
+          <div className="flex flex-col gap-1">
+            <span className="pop-eyebrow">Hora do julgamento</span>
+            <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+              Votação da Partida{" "}
+              <span className="font-mono tabular-nums">#{matchId}</span>
             </h1>
-            <p className="text-white/60">
-              {isCompleted ? "Votação encerrada" : `Time ${winnerTeam} venceu • ${voteCount} votos`}
-            </p>
+            <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-muted">
+              {isCompleted ? (
+                <span>Votação encerrada</span>
+              ) : (
+                <>
+                  <span
+                    className={`pop-chip -rotate-2 text-pure-white ${
+                      winnerTeam === 1 ? "bg-team-blue" : "bg-team-red"
+                    }`}
+                  >
+                    Time {winnerTeam} venceu
+                  </span>
+                  <span className="pop-chip rotate-1 font-mono tabular-nums">
+                    {voteCount} votos
+                  </span>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
         {isCompleted && (
-          <div className="rounded-2xl border border-green-400/30 bg-green-500/10 p-4 text-sm text-green-100">
+          <div className="rounded-xl border-pop border-line bg-tint-mint p-4 text-sm font-semibold text-ink shadow-pop-sm">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5" />
+              <CheckCircle2 className="h-5 w-5 text-pop-green" />
               <span>Esta votação já foi finalizada.</span>
             </div>
           </div>
         )}
 
         {!isCompleted && hasVoted && (
-          <div className="rounded-2xl border border-blue-400/30 bg-blue-500/10 p-4 text-sm text-blue-100">
+          <div className="rounded-xl border-pop border-line bg-tint-lilac p-4 text-sm font-semibold text-ink shadow-pop-sm">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5" />
+              <CheckCircle2 className="h-5 w-5 text-accent" />
               <span>Seu voto foi registrado! Você pode alterá-lo votando novamente.</span>
             </div>
           </div>
@@ -190,14 +207,16 @@ export function VotingInterface({
       {!isCompleted && (
         <div className="grid gap-8 md:grid-cols-2">
           {/* MVP Selection */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2 text-white">
-              <Trophy className="h-5 w-5 text-yellow-400" />
-              <h2 className="font-display text-xl font-semibold">
+          <div className="pop-card flex flex-col gap-4 bg-tint-yellow p-5">
+            <div className="flex items-center gap-3 text-ink">
+              <span className="pop-sticker h-10 w-10 -rotate-6 bg-pop-yellow shadow-pop-sm">
+                <Trophy className="h-5 w-5 text-pure-black" />
+              </span>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight">
                 Vote no MVP
               </h2>
             </div>
-            <p className="text-sm text-white/60">
+            <p className="text-sm font-medium text-ink/70">
               Quem foi o melhor jogador do time vencedor?
             </p>
 
@@ -207,16 +226,15 @@ export function VotingInterface({
                   key={player.id}
                   type="button"
                   onClick={() => setMvpPlayerId(player.id)}
-                  className={`flex items-center justify-between gap-3 rounded-xl border p-4 transition-all ${
+                  className={`flex items-center justify-between gap-3 rounded-xl border-pop border-line p-3 text-left transition-[transform,box-shadow,background-color] duration-100 ${
                     mvpPlayerId === player.id
-                      ? "border-primary bg-primary/10 shadow-glow"
-                      : "border-white/15 bg-white/5 hover:border-primary/50"
+                      ? "bg-pop-yellow text-pure-black shadow-pop"
+                      : "bg-surface text-ink shadow-pop-sm hover:bg-surface-2"
                   }`}
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.99 }}
+                  whileTap={{ scale: 0.98 }}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-line bg-surface-2 font-display text-sm font-extrabold text-ink">
                       {player.photoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -228,10 +246,10 @@ export function VotingInterface({
                         getInitials(player.name)
                       )}
                     </div>
-                    <span className="font-medium text-white">{player.name}</span>
+                    <span className="font-bold">{player.name}</span>
                   </div>
                   {mvpCounts[player.id] > 0 && (
-                    <span className="rounded-full bg-primary/20 px-3 py-1 text-xs font-semibold text-primary">
+                    <span className="pop-chip rotate-2 bg-primary font-mono tabular-nums text-pure-white">
                       {mvpCounts[player.id]} {mvpCounts[player.id] === 1 ? "voto" : "votos"}
                     </span>
                   )}
@@ -241,14 +259,16 @@ export function VotingInterface({
           </div>
 
           {/* DUD Selection */}
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2 text-white">
-              <ThumbsDown className="h-5 w-5 text-red-400" />
-              <h2 className="font-display text-xl font-semibold">
+          <div className="pop-card flex flex-col gap-4 bg-tint-red p-5">
+            <div className="flex items-center gap-3 text-ink">
+              <span className="pop-sticker h-10 w-10 rotate-6 bg-pop-red shadow-pop-sm">
+                <ThumbsDown className="h-5 w-5 text-pure-white" />
+              </span>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight">
                 Vote no Pior
               </h2>
             </div>
-            <p className="text-sm text-white/60">
+            <p className="text-sm font-medium text-ink/70">
               Quem foi o pior jogador do time perdedor?
             </p>
 
@@ -258,16 +278,15 @@ export function VotingInterface({
                   key={player.id}
                   type="button"
                   onClick={() => setDudPlayerId(player.id)}
-                  className={`flex items-center justify-between gap-3 rounded-xl border p-4 transition-all ${
+                  className={`flex items-center justify-between gap-3 rounded-xl border-pop border-line p-3 text-left transition-[transform,box-shadow,background-color] duration-100 ${
                     dudPlayerId === player.id
-                      ? "border-red-400 bg-red-500/10 shadow-[0_0_30px_rgba(255,120,120,0.45)]"
-                      : "border-white/15 bg-white/5 hover:border-red-400/50"
+                      ? "bg-pop-red text-pure-white shadow-pop"
+                      : "bg-surface text-ink shadow-pop-sm hover:bg-surface-2"
                   }`}
-                  whileHover={{ scale: 1.01 }}
-                  whileTap={{ scale: 0.99 }}
+                  whileTap={{ scale: 0.98 }}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10 text-sm font-semibold text-red-300">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-line bg-surface-2 font-display text-sm font-extrabold text-ink">
                       {player.photoUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -279,10 +298,10 @@ export function VotingInterface({
                         getInitials(player.name)
                       )}
                     </div>
-                    <span className="font-medium text-white">{player.name}</span>
+                    <span className="font-bold">{player.name}</span>
                   </div>
                   {dudCounts[player.id] > 0 && (
-                    <span className="rounded-full bg-red-500/20 px-3 py-1 text-xs font-semibold text-red-300">
+                    <span className="pop-chip -rotate-2 bg-pop-yellow font-mono tabular-nums text-pure-black">
                       {dudCounts[player.id]} {dudCounts[player.id] === 1 ? "voto" : "votos"}
                     </span>
                   )}
@@ -294,7 +313,7 @@ export function VotingInterface({
       )}
 
       {errorMessage && (
-        <div className="rounded-2xl border border-red-400/50 bg-red-500/15 px-4 py-3 text-sm text-red-100">
+        <div className="rounded-xl border-pop border-line bg-tint-red px-4 py-3 text-sm font-semibold text-ink shadow-pop-sm">
           {errorMessage}
         </div>
       )}
@@ -313,7 +332,7 @@ export function VotingInterface({
             variant="outline"
             onClick={handleFinalize}
             disabled={isPending || voteCount === 0}
-            className="sm:order-1 border-red-400/50 text-red-300 hover:border-red-400 hover:bg-red-500/10"
+            className="sm:order-1 text-pop-red hover:bg-tint-red"
           >
             {isPending ? "Finalizando..." : "Finalizar votação"}
           </Button>

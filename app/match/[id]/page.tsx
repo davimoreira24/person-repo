@@ -136,28 +136,31 @@ export default async function MatchPage({ params }: MatchPageProps) {
           )}
         </div>
         <div>
-          <span className="text-xs uppercase tracking-[0.35em] text-white/50">
-            Partida #{matchForView.id}
+          <span className="pop-eyebrow">
+            Partida <span className="font-mono tabular-nums">#{matchForView.id}</span>
           </span>
-          <h1 className="font-display text-4xl text-white">
-            Resultado dos times
+          <h1 className="mt-1 font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+            Resultado dos{" "}
+            <span className="inline-block -rotate-2 rounded-xl border-pop border-line bg-pop-yellow px-2 text-pure-black shadow-pop">
+              times
+            </span>
           </h1>
-          <p className="text-sm text-white/60">
+          <p className="mt-2 text-sm text-muted">
             Criada em {formatDateTime(matchForView.createdAt)}
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             {matchForView.gameMode === "draft" && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/15 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+              <span className="pop-chip -rotate-2 bg-primary text-[10px] uppercase tracking-[0.1em] text-pure-white">
                 Draft
               </span>
             )}
             {matchForView.championsRandom && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-accent/45 bg-accent/15 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+              <span className="pop-chip rotate-1 bg-tint-lilac text-[10px] uppercase tracking-[0.1em]">
                 Campeões aleatórios
               </span>
             )}
             {matchForView.roflImportedAt && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#E6C357]/40 bg-[#E6C357]/15 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#E6C357]">
+              <span className="pop-chip -rotate-1 bg-tint-yellow text-[10px] uppercase tracking-[0.1em]">
                 Importado do replay
                 {matchForView.gameLengthMs
                   ? ` · ${Math.round(matchForView.gameLengthMs / 60000)} min`
@@ -166,40 +169,40 @@ export default async function MatchPage({ params }: MatchPageProps) {
             )}
           </div>
           {matchForView.championsRandom && (
-            <p className="text-sm text-primary/90">
+            <p className="mt-2 text-sm font-medium text-ink/75">
               Um campeão compatível com cada rota foi sorteado automaticamente.
             </p>
           )}
           {matchForView.gameMode === "draft" && (
-            <p className="text-sm text-primary/90">
+            <p className="mt-2 text-sm font-medium text-ink/75">
               Times escolhidos por capitães; lanes sorteadas dentro de cada
               time.
             </p>
           )}
         </div>
         {matchForView.winnerTeam ? (
-          <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/70">
+          <div className="pop-card flex flex-col gap-3 p-5 text-sm text-ink/80">
             <span>
               Time vencedor:{" "}
-              <span className="text-primary font-medium">
-                Time {matchForView.winnerTeam}
+              <span className="pop-chip -rotate-2 bg-pop-yellow text-pure-black">
+                🏆 Time {matchForView.winnerTeam}
               </span>
             </span>
             {mvpName && (
               <span>
-                MVP: <span className="text-primary font-medium">{mvpName}</span>{" "}
+                MVP: <span className="font-bold text-primary">{mvpName}</span>{" "}
                 (+35 PDLs ao todo)
               </span>
             )}
             {dudName && (
               <span>
                 Pior da partida:{" "}
-                <span className="text-red-300 font-medium">{dudName}</span> (-35
+                <span className="font-bold text-pop-red">{dudName}</span> (-35
                 PDLs ao todo)
               </span>
             )}
             {matchForView.aiRecap ? (
-              <blockquote className="flex gap-3 rounded-xl border border-accent/25 bg-accent/[0.06] p-4 text-sm italic leading-relaxed text-white/80">
+              <blockquote className="flex gap-3 rounded-xl border-2 border-line bg-tint-lilac p-4 text-sm italic leading-relaxed text-ink">
                 <Mic className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 {matchForView.aiRecap}
               </blockquote>
@@ -220,7 +223,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
                     ? "/players?mode=draft"
                     : "/players"
                 }
-                className={buttonStyles({ variant: "ghost" })}
+                className={buttonStyles({ variant: "outline" })}
               >
                 Voltar pro lobby
               </Link>

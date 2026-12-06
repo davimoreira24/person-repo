@@ -32,11 +32,11 @@ export function PlayerCard({
 
   const highlightClasses =
     highlight === "gold"
-      ? "border-[#E6C357] shadow-[0_0_35px_rgba(230,195,87,0.6)]"
+      ? "bg-tint-yellow shadow-pop-lg"
       : highlight === "silver"
-        ? "border-[#C0C6D8] shadow-[0_0_30px_rgba(192,198,216,0.45)]"
+        ? "bg-surface-2 shadow-pop-lg"
         : highlight === "bronze"
-          ? "border-[#D19063] shadow-[0_0_28px_rgba(209,144,99,0.45)]"
+          ? "bg-tint-peach shadow-pop-lg"
           : null;
 
   return (
@@ -46,27 +46,34 @@ export function PlayerCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35 }}
       className={cn(
-        "flex min-w-[260px] flex-col gap-4 rounded-3xl border border-white/10 bg-white/5 p-5 transition-all hover:border-accent/60 hover:shadow-glow sm:min-w-[300px]",
-        variant === "modal" && "min-w-0 sm:min-w-0 bg-black/30",
-        isSelected && "border-accent/80 bg-accent/10 shadow-glow",
+        "relative flex min-w-[260px] flex-col gap-4 rounded-pop border-pop border-line bg-surface p-5 shadow-pop transition-[transform,box-shadow,background-color] duration-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-pop-lg sm:min-w-[300px]",
+        variant === "modal" && "min-w-0 sm:min-w-0 bg-surface-2",
+        isSelected && "bg-tint-mint",
         highlightClasses,
       )}
     >
+      {isSelected ? (
+        <span className="pop-sticker absolute -right-2 -top-3 h-9 w-9 rotate-6 bg-pop-green text-base text-pure-white shadow-pop-sm">
+          ✓
+        </span>
+      ) : null}
       <div className="flex items-center gap-4">
         <Avatar src={player.photoUrl ?? undefined} alt={player.name} size="md" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="break-words font-semibold uppercase tracking-wide text-white/80">
+          <span className="break-words font-display text-lg font-extrabold leading-tight tracking-tight text-ink">
             {player.name}
           </span>
           {riotId ? (
-            <span className="truncate text-[11px] text-white/40">{riotId}</span>
+            <span className="truncate font-mono text-[11px] text-muted">
+              {riotId}
+            </span>
           ) : null}
-          <span className="text-xs text-white/50">
-            PDL:{" "}
+          <span className="flex items-center gap-1.5 text-xs font-bold text-muted">
+            PDL
             <button
               type="button"
               onClick={() => onEditScore(player)}
-              className="rounded-full border border-white/20 px-2 py-0.5 text-[11px] uppercase tracking-wide text-primary hover:border-primary hover:text-primary/90"
+              className="rounded-lg border-2 border-line bg-pop-yellow px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-pure-black shadow-pop-sm transition-transform hover:-rotate-2 active:translate-x-px active:translate-y-px active:shadow-none"
             >
               {player.score}
             </button>
@@ -77,11 +84,11 @@ export function PlayerCard({
           disabled={disabled && !isSelected}
           onClick={() => onToggle(player.id)}
           className={cn(
-            "shrink-0 rounded-full border px-4 py-1 text-xs uppercase tracking-wider transition-all",
+            "shrink-0 rounded-xl border-2 border-line px-3 py-1.5 text-xs font-bold shadow-pop-sm transition-[transform,box-shadow] duration-100 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none",
             isSelected
-              ? "border-accent bg-accent/20 text-white"
-              : "border-white/20 text-white/60 hover:border-accent hover:text-white",
-            disabled && !isSelected && "opacity-40",
+              ? "bg-pop-green text-pure-white"
+              : "bg-surface text-ink hover:bg-tint-yellow",
+            disabled && !isSelected && "pointer-events-none opacity-40",
           )}
         >
           {isSelected ? "Selecionado" : "Selecionar"}
@@ -90,7 +97,7 @@ export function PlayerCard({
 
       <Link
         href={playerProfilePath(player.id)}
-        className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/10 bg-black/25 px-3 py-1.5 text-[11px] uppercase tracking-wide text-white/65 transition hover:border-primary/40 hover:text-primary"
+        className="inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-line/40 px-3 py-1.5 text-xs font-bold text-muted transition hover:border-solid hover:border-line hover:bg-tint-lilac hover:text-ink"
       >
         <UserRound className="h-3.5 w-3.5" />
         Ver perfil

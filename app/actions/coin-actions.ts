@@ -30,7 +30,7 @@ import {
   hasUnusedCaptainTicket,
 } from "@/lib/queries/wallet";
 import { fetchChampionCatalog } from "@/lib/lol/meraki-champions";
-import { postDiscordWebhook } from "@/lib/discord/webhook";
+import { DISCORD_COLORS, matchUrl, postDiscordWebhook } from "@/lib/discord/webhook";
 
 export type CoinActionResult = { ok: true } | { ok: false; error: string };
 
@@ -151,9 +151,16 @@ export async function buyBanAction(input: unknown): Promise<CoinActionResult> {
     });
 
     const enemyTeam = active.team === 1 ? "Time 2 (Vermelho)" : "Time 1 (Azul)";
-    await postDiscordWebhook(
-      `🚫 **Ban comprado** na Partida #${active.matchId}: ${me.name} baniu **${champion.name}** para o ${enemyTeam}.`,
-    );
+    await postDiscordWebhook({
+      embeds: [
+        {
+          title: `🚫 Ban comprado na Partida #${active.matchId}`,
+          description: `**${me.name}** gastou ${PRICE_BAN} coins e baniu **${champion.name}** do ${enemyTeam}. Chora.`,
+          url: matchUrl(active.matchId),
+          color: DISCORD_COLORS.yellow,
+        },
+      ],
+    });
 
     revalidateWallet(token, me.playerId, active.matchId);
     return { ok: true };

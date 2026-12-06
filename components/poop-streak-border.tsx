@@ -10,8 +10,8 @@ type PoopStreakBorderProps = {
 };
 
 /**
- * Borda “fedida” / cocô — só CSS, tom marrom-verde enjoativo e brilho pulsante.
- * Combinado com o texto no card: humor de flame, sem biblioteca externa.
+ * Moldura "fedida" para sequência de derrotas: tracejado marrom-oliva + sticker 💩.
+ * Só CSS, humor de flame.
  */
 export function PoopStreakBorder({
   children,
@@ -21,21 +21,24 @@ export function PoopStreakBorder({
   return (
     <div
       className={cn(
-        "relative isolate h-full w-full overflow-visible rounded-2xl",
+        "relative isolate h-full w-full overflow-visible rounded-pop",
         className,
       )}
       style={style}
     >
-      {/* Anel exterior: gradiente lamacento + sombra tóxica */}
       <div
-        className="pointer-events-none absolute -inset-[3px] rounded-[18px] bg-gradient-to-br from-[#5c4033] via-[#3d2818] to-[#1a120c] opacity-95 shadow-[0_0_22px_rgba(61,40,22,0.95),0_0_40px_rgba(45,62,20,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] animate-poop-gross"
+        className="pointer-events-none absolute -inset-[5px] rounded-[22px] border-[4px] border-dashed border-[rgb(122_92_46)] shadow-pop animate-poop-wobble dark:border-[rgb(176_150_90)]"
         aria-hidden
       />
-      <div
-        className="pointer-events-none absolute -inset-[2px] rounded-[17px] border border-dashed border-[#6b8f3a]/35 opacity-80 animate-poop-wobble"
-        aria-hidden
-      />
-      <div className="relative z-[1] h-full w-full overflow-hidden rounded-2xl ring-2 ring-[#4a3020]/90 ring-offset-0 ring-offset-transparent">
+      <span
+        className="pop-sticker pointer-events-none absolute -right-3 -top-4 z-30 h-11 w-11 -rotate-6 animate-poop-wobble bg-[rgb(196_170_110)] text-lg shadow-pop-sm"
+        title="Amuleto confirmado"
+        aria-label="Amuleto confirmado"
+        role="img"
+      >
+        💩
+      </span>
+      <div className="relative z-[1] h-full w-full rounded-pop">
         {children}
       </div>
     </div>

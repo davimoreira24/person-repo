@@ -2,59 +2,127 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tokens em "R G B" para funcionar com /<alpha> do Tailwind */
 :root {
+  color-scheme: light;
+  --paper: 242 236 223;
+  --surface: 255 255 255;
+  --surface-2: 255 233 211;
+  --ink: 21 20 20;
+  --muted: 95 90 82;
+  --line: 21 20 20;
+  --shadow: 21 20 20;
+
+  --pink: 255 62 138;
+  --yellow: 255 210 63;
+  --blue: 45 91 255;
+  --green: 28 160 88;
+  --red: 236 64 52;
+  --orange: 255 138 41;
+
+  --tint-pink: 255 214 230;
+  --tint-yellow: 255 222 112;
+  --tint-mint: 201 242 217;
+  --tint-lilac: 220 227 255;
+  --tint-peach: 255 233 211;
+  --tint-red: 255 220 214;
+
+  --dot: 21 20 20;
+  --dot-alpha: 0.11;
+}
+
+.dark {
   color-scheme: dark;
-  --background: #070a14;
-  --foreground: #f5f6fa;
-  --gold: #e6c357;
-  --blue: #2a94f4;
+  --paper: 24 22 20;
+  --surface: 37 34 31;
+  --surface-2: 54 46 40;
+  --ink: 245 239 227;
+  --muted: 172 163 150;
+  --line: 236 228 214;
+  --shadow: 0 0 0;
+
+  --pink: 255 84 154;
+  --yellow: 255 214 82;
+  --blue: 120 148 255;
+  --green: 84 214 136;
+  --red: 255 104 92;
+  --orange: 255 156 74;
+
+  --tint-pink: 92 34 58;
+  --tint-yellow: 86 70 22;
+  --tint-mint: 30 70 50;
+  --tint-lilac: 40 48 96;
+  --tint-peach: 84 52 36;
+  --tint-red: 92 36 32;
+
+  --dot: 245 239 227;
+  --dot-alpha: 0.07;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(230, 195, 87, 0.4) rgba(16, 24, 42, 0.6);
+  scrollbar-color: rgb(var(--pink)) transparent;
 }
 
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 *::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    180deg,
-    rgba(230, 195, 87, 0.85),
-    rgba(42, 148, 244, 0.75)
-  );
+  background: rgb(var(--pink));
+  border: 2px solid rgb(var(--line));
   border-radius: 999px;
 }
 
+html {
+  background-color: rgb(var(--paper));
+}
+
 body {
-  /* Cor sólida de fallback — evita “buracos” pretos entre camadas animadas */
-  background-color: var(--background);
-  background-image:
-    radial-gradient(
-      ellipse 110% 70% at 50% -15%,
-      rgba(42, 148, 244, 0.14),
-      transparent 52%
-    ),
-    /* Gradiente vertical suave (sem parada dura no meio → sem faixa fixa preto/azul) */
-    linear-gradient(
-        180deg,
-        #050814 0%,
-        var(--background) 28%,
-        #0a101c 62%,
-        #0e1724 100%
-      );
-  color: var(--foreground);
+  background-color: rgb(var(--paper));
+  background-image: radial-gradient(
+    rgb(var(--dot) / var(--dot-alpha)) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 18px 18px;
+  color: rgb(var(--ink));
   min-height: 100vh;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-.glass-panel {
-  @apply rounded-3xl border border-white/10 bg-white/5 backdrop-blur-xl transition-all duration-300 hover:border-primary/60 hover:shadow-glow;
+::selection {
+  background: rgb(var(--yellow));
+  color: #151414;
 }
 
-.golden-divider {
-  @apply h-px w-full bg-gradient-to-r from-transparent via-primary/70 to-transparent;
+@layer components {
+  .pop-card {
+    @apply rounded-pop border-pop border-line bg-surface shadow-pop;
+  }
+
+  .pop-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-line bg-surface px-3 py-1 text-xs font-bold text-ink;
+  }
+
+  .pop-sticker {
+    @apply inline-grid place-items-center rounded-full border-pop border-line text-center font-display font-extrabold leading-none shadow-pop;
+  }
+
+  .pop-press {
+    @apply transition-[transform,box-shadow] duration-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-pop-lg active:translate-x-[3px] active:translate-y-[3px] active:shadow-none;
+  }
+
+  .pop-eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.14em] text-accent;
+  }
+
+  /* Legado: classes usadas pelas telas antigas, agora no estilo novo */
+  .glass-panel {
+    @apply pop-card;
+  }
+
+  .golden-divider {
+    @apply h-0 w-full border-t-2 border-dashed border-line/40;
+  }
 }

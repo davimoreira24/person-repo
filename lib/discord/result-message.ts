@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { matches } from "@/lib/db/schema";
 import { generateGeminiText } from "@/lib/ai/gemini";
-import { postDiscordWebhook } from "@/lib/discord/webhook";
+import { DISCORD_COLORS, matchUrl, postDiscordWebhook } from "@/lib/discord/webhook";
 import { getMatchById, type MatchTeamPlayer } from "@/lib/queries/players";
 import { getMatchBans, getMatchBetsSummary } from "@/lib/queries/wallet";
 import { getWeeklyClown } from "@/lib/queries/weekly-clown";
@@ -63,62 +63,76 @@ export async function notifyMatchResultToDiscord(matchId: number): Promise<void>
     const dud = all.find((p) => p.isDud);
     const minutes = match.gameLengthMs ? Math.round(match.gameLengthMs / 60000) : null;
 
-    const teamBlock = (team: 1 | 2) =>
-      [
-        `**Time ${team} (${team === 1 ? "Azul" : "Vermelho"})${team === winner ? " 🏆" : ""}**`,
-        ...match.teams[team].map((p, i) => playerLine(p, i)),
-      ].join("\n");
+    const teamName = (team: 1 | 2) => (team === 1 ? "Azul" : "Vermelho");
+    const headline = `Time ${winner} (${teamName(winner)}) levou${minutes ? ` em ${minutes} min` : ""}!`;
+    const awards = `⭐ MVP: **${mvp?.name ?? "—"}** · 💩 Pior: **${dud?.name ?? "—"}**`;
+    const teamLines = (team: 1 | 2) =>
+      match.teams[team].map((p, i) => playerLine(p, i)).join("\n");
 
-    const lines = [
-      `🏁 **Partida #${match.id}** — Time ${winner} (${winner === 1 ? "Azul" : "Vermelho"}) venceu${minutes ? ` em ${minutes} min` : ""}!`,
-      `⭐ MVP: **${mvp?.name ?? "—"}** · 💩 Pior: **${dud?.name ?? "—"}**`,
-      "",
-      teamBlock(1),
-      "",
-      teamBlock(2),
-    ];
-
+    const extras: Array<{ name: string; value: string }> = [];
     if (bans.length > 0) {
-      lines.push(
-        "",
-        `🚫 Bans: ${bans.map((b) => `${b.championName} (por ${b.playerName})`).join(", ")}`,
-      );
+      extras.push({
+        name: "🚫 Bans",
+        value: bans.map((b) => `${b.championName} (por ${b.playerName})`).join(", "),
+      });
     }
-
     if (bets.length > 0) {
-      const summary = bets
-        .map((b) => {
-          const net = (b.payout ?? 0) - b.amount;
-          return `${b.playerName} ${net >= 0 ? "+" : ""}${net}`;
-        })
-        .join(" · ");
-      lines.push("", `💰 Apostas: ${summary}`);
+      extras.push({
+        name: "💰 Apostas",
+        value: bets
+          .map((b) => {
+            const net = (b.payout ?? 0) - b.amount;
+            return `${b.playerName} ${net >= 0 ? "+" : ""}${net}`;
+          })
+          .join(" · "),
+      });
     }
-
     if (clownNow && clownNow.playerId !== clownBefore?.playerId) {
-      lines.push(
-        "",
-        `🤡 Novo palhaço da semana: **${clownNow.name}** (${clownNow.dudCount}x pior da partida em 7 dias).`,
-      );
+      extras.push({
+        name: "🤡 Novo palhaço da semana",
+        value: `**${clownNow.name}** (${clownNow.dudCount}x pior da partida em 7 dias)`,
+      });
     }
 
-    const facts = lines.join("\n").replace(/\*\*/g, "");
+    const facts = [
+      `Partida #${match.id}: ${headline}`,
+      awards,
+      "",
+      `Time 1 (Azul)${winner === 1 ? " venceu" : ""}`,
+      teamLines(1),
+      "",
+      `Time 2 (Vermelho)${winner === 2 ? " venceu" : ""}`,
+      teamLines(2),
+      ...extras.flatMap((e) => ["", `${e.name}: ${e.value}`]),
+    ]
+      .join("\n")
+      .replace(/\*\*/g, "");
     const recap = await generateGeminiText(buildRecapPrompt(facts));
-
-    const main = lines.join("\n");
-    if (!recap) {
-      await postDiscordWebhook(main);
-      return;
+    if (recap) {
+      await db.update(matches).set({ aiRecap: recap }).where(eq(matches.id, matchId));
     }
 
-    await db.update(matches).set({ aiRecap: recap }).where(eq(matches.id, matchId));
-    const combined = `${main}\n\n🎙️ ${recap}`;
-    if (combined.length <= 2000) {
-      await postDiscordWebhook(combined);
-    } else {
-      await postDiscordWebhook(main);
-      await postDiscordWebhook(`🎙️ ${recap}`);
-    }
+    await postDiscordWebhook({
+      embeds: [
+        {
+          title: `🏁 Partida #${match.id} · ${headline}`,
+          description: recap ? `${awards}\n\n🎙️ ${recap}` : awards,
+          url: matchUrl(match.id),
+          color: winner === 1 ? DISCORD_COLORS.blue : DISCORD_COLORS.red,
+          fields: [
+            {
+              name: `🔵 Time 1 · Azul${winner === 1 ? " 🏆" : ""}`,
+              value: teamLines(1),
+            },
+            {
+              name: `🔴 Time 2 · Vermelho${winner === 2 ? " 🏆" : ""}`,
+              value: teamLines(2),
+            },
+            ...extras,
+          ],
+        },
+      ],
+    });
   } catch (error) {
     console.error(`[discord] notifyMatchResultToDiscord(#${matchId}):`, error);
   }

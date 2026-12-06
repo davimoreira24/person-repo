@@ -4,6 +4,11 @@ import { useState, useTransition } from "react";
 import { resetSeasonAction } from "@/app/actions/season-actions";
 import { buttonStyles } from "@/components/ui/button-styles";
 
+const labelClass =
+  "flex flex-col gap-2 text-xs font-bold uppercase tracking-[0.14em] text-muted";
+const inputClass =
+  "w-full rounded-xl border-pop border-line bg-surface px-4 py-2.5 text-sm font-medium normal-case tracking-normal text-ink transition-shadow placeholder:text-muted focus:shadow-pop focus:outline-none";
+
 export function ResetSeasonForm() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -23,8 +28,8 @@ export function ResetSeasonForm() {
   }
 
   return (
-    <form action={handleSubmit} className="flex max-w-lg flex-col gap-4">
-      <label className="flex flex-col gap-2 text-sm text-white/70">
+    <form action={handleSubmit} className="pop-card flex max-w-lg flex-col gap-5 p-6">
+      <label className={labelClass}>
         Nome da nova season
         <input
           name="seasonName"
@@ -32,37 +37,45 @@ export function ResetSeasonForm() {
           autoComplete="off"
           maxLength={120}
           placeholder="Ex.: Season 2"
-          className="rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white placeholder:text-white/25"
+          className={inputClass}
         />
       </label>
-      <label className="flex flex-col gap-2 text-sm text-white/70">
+      <label className={labelClass}>
         Confirmação (digite exatamente)
         <input
           name="confirm"
           type="text"
           autoComplete="off"
           placeholder="NOVA SEASON"
-          className="rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white placeholder:text-white/25"
+          className={`${inputClass} font-mono`}
         />
       </label>
-      <label className="flex flex-col gap-2 text-sm text-white/70">
-        Token (obrigatório somente se{" "}
-        <code className="text-white/50">SEASON_RESET_SECRET</code> estiver no servidor)
+      <label className={labelClass}>
+        <span>
+          Token (obrigatório somente se{" "}
+          <code className="font-mono normal-case tracking-normal text-ink">
+            SEASON_RESET_SECRET
+          </code>{" "}
+          estiver no servidor)
+        </span>
         <input
           name="token"
           type="password"
           autoComplete="off"
-          className="rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white placeholder:text-white/25"
+          className={inputClass}
           placeholder="Opcional"
         />
       </label>
       {error ? (
-        <p className="text-sm text-red-300" role="alert">
+        <p
+          className="rounded-xl border-2 border-line bg-tint-red px-3 py-2 text-sm font-medium text-ink"
+          role="alert"
+        >
           {error}
         </p>
       ) : null}
       {done ? (
-        <p className="text-sm text-emerald-300">
+        <p className="rounded-xl border-2 border-line bg-tint-mint px-3 py-2 text-sm font-medium text-ink">
           Season encerrada e arquivada em /temporadas. Nova season aberta com
           PDLs zerados.
         </p>

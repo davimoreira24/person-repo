@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Calendar, ChevronRight, Crown, Skull, Swords, Users } from "lucide-react";
 import type { MatchHistoryEntry } from "@/lib/queries/players";
 import { buttonStyles } from "@/components/ui/button-styles";
+import { cn } from "@/lib/utils";
 
 function formatMatchWhen(d: Date | null) {
   if (!d) return "Data não registrada";
@@ -38,10 +39,12 @@ export function MatchHistoryList({ entries }: MatchHistoryListProps) {
 
   if (entries.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-14 text-center">
-        <Swords className="h-14 w-14 text-white/15" />
-        <p className="max-w-md text-lg text-white/50">
-          Ainda não há partidas encerradas. Complete uma partida para ver o
+      <div className="pop-card flex flex-col items-center gap-4 bg-tint-yellow p-14 text-center">
+        <span className="pop-sticker h-20 w-20 rotate-6 bg-surface">
+          <Swords className="h-9 w-9 text-ink" />
+        </span>
+        <p className="max-w-md text-lg font-medium text-ink">
+          Ainda não há partidas encerradas. Completa uma partida pra ver o
           histórico aqui.
         </p>
         <Link
@@ -59,7 +62,7 @@ export function MatchHistoryList({ entries }: MatchHistoryListProps) {
       variants={container}
       initial="hidden"
       animate="visible"
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
     >
       {entries.map((m) => {
         const winnerLabel = m.winnerTeam === 1 ? "Time 1" : "Time 2";
@@ -67,39 +70,44 @@ export function MatchHistoryList({ entries }: MatchHistoryListProps) {
           <motion.article
             key={m.id}
             variants={item}
-            className="group rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.06] to-transparent p-5 transition-colors hover:border-accent/40"
+            className="pop-card group p-5"
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap items-center gap-3 text-sm text-white/55">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4 text-white/35" />
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+                  <span className="mr-1 inline-flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums">
+                    <Calendar className="h-4 w-4" />
                     {formatMatchWhen(m.completedAt)}
                   </span>
-                  <span className="rounded-full border border-primary/35 bg-primary/10 px-3 py-0.5 text-xs font-semibold uppercase tracking-wide text-primary">
+                  <span
+                    className={cn(
+                      "pop-chip -rotate-2 uppercase tracking-[0.08em] text-pure-white",
+                      m.winnerTeam === 1 ? "bg-team-blue" : "bg-team-red",
+                    )}
+                  >
                     {winnerLabel} venceu
                   </span>
                   {m.gameMode === "draft" && (
-                    <span className="rounded-full border border-primary/40 bg-primary/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                    <span className="pop-chip rotate-1 bg-tint-pink px-2.5 py-0.5 text-[10px] uppercase tracking-[0.08em]">
                       Draft
                     </span>
                   )}
                   {m.championsRandom && (
-                    <span className="rounded-full border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-accent">
+                    <span className="pop-chip -rotate-1 bg-tint-mint px-2.5 py-0.5 text-[10px] uppercase tracking-[0.08em]">
                       Aleatório
                     </span>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                <div className="flex flex-wrap gap-2 text-sm">
                   {m.mvpName ? (
-                    <span className="inline-flex items-center gap-1.5 text-primary">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-line bg-pop-yellow px-2.5 py-1 font-bold text-pure-black">
                       <Crown className="h-4 w-4 shrink-0" />
                       MVP: {m.mvpName}
                     </span>
                   ) : null}
                   {m.dudName ? (
-                    <span className="inline-flex items-center gap-1.5 text-red-300/90">
-                      <Skull className="h-4 w-4 shrink-0" />
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-line bg-surface-2 px-2.5 py-1 font-bold text-ink">
+                      <Skull className="h-4 w-4 shrink-0 text-pop-red" />
                       Pior: {m.dudName}
                     </span>
                   ) : null}
@@ -108,10 +116,9 @@ export function MatchHistoryList({ entries }: MatchHistoryListProps) {
               <Link
                 href={`/match/${m.id}`}
                 className={buttonStyles({
-                  variant: "ghost",
+                  variant: "outline",
                   size: "sm",
-                  className:
-                    "shrink-0 gap-1 text-white/60 hover:text-white group-hover:text-accent",
+                  className: "shrink-0 gap-1 self-start",
                 })}
               >
                 Ver partida
@@ -119,14 +126,16 @@ export function MatchHistoryList({ entries }: MatchHistoryListProps) {
               </Link>
             </div>
 
-            <div className="mt-4 grid gap-4 border-t border-white/10 pt-4 md:grid-cols-2">
+            <div className="mt-5 grid gap-4 border-t-2 border-dashed border-line/25 pt-5 md:grid-cols-2">
               <TeamBlock
                 label="Time 1"
+                side="blue"
                 names={m.team1Names}
                 highlight={m.winnerTeam === 1}
               />
               <TeamBlock
                 label="Time 2"
+                side="red"
                 names={m.team2Names}
                 highlight={m.winnerTeam === 2}
               />
@@ -140,29 +149,38 @@ export function MatchHistoryList({ entries }: MatchHistoryListProps) {
 
 function TeamBlock({
   label,
+  side,
   names,
   highlight,
 }: {
   label: string;
+  side: "blue" | "red";
   names: string[];
   highlight: boolean;
 }) {
   return (
     <div
-      className={`rounded-xl border px-4 py-3 ${
-        highlight
-          ? "border-primary/40 bg-primary/[0.07]"
-          : "border-white/10 bg-black/20"
-      }`}
+      className={cn(
+        "relative rounded-xl border-2 border-line px-4 py-3",
+        side === "blue" ? "bg-tint-lilac" : "bg-tint-red",
+        highlight ? "shadow-pop-sm" : "opacity-80",
+      )}
     >
-      <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/45">
+      <div
+        className={cn(
+          "mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em]",
+          side === "blue" ? "text-team-blue" : "text-team-red",
+        )}
+      >
         <Users className="h-3.5 w-3.5" />
         {label}
         {highlight ? (
-          <span className="text-[10px] font-bold text-primary">●</span>
+          <span className="pop-chip ml-auto rotate-2 bg-pop-yellow px-2 py-0 text-[10px] text-pure-black">
+            Vitória
+          </span>
         ) : null}
       </div>
-      <ul className="flex flex-col gap-1.5 text-sm text-white/85">
+      <ul className="flex flex-col gap-1.5 text-sm font-medium text-ink">
         {names.map((name, i) => (
           <li key={`${label}-${i}-${name}`}>{name}</li>
         ))}

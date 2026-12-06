@@ -10,8 +10,9 @@ import {
   getPlayerRiotIdLabel,
   getPlayerSoloRankLabel,
 } from "@/lib/riot/display";
-import { Trophy, Medal, Award } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { ClownBadge } from "@/components/clown-badge";
+import { cn } from "@/lib/utils";
 
 export type RankingListPlayer = Player & { careerStats: PlayerCareerStats };
 
@@ -29,50 +30,112 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-function getRankIcon(position: number) {
-  switch (position) {
-    case 1:
-      return <Trophy className="h-6 w-6 text-[#FFD700]" />;
-    case 2:
-      return <Medal className="h-6 w-6 text-[#C0C0C0]" />;
-    case 3:
-      return <Award className="h-6 w-6 text-[#CD7F32]" />;
-    default:
-      return null;
-  }
+const PODIUM_STYLES: Record<
+  1 | 2 | 3,
+  { card: string; order: string; avatar: string; label: string }
+> = {
+  1: {
+    card: "bg-pop-yellow text-pure-black sm:-rotate-1 sm:pb-8 sm:pt-9",
+    order: "sm:order-2",
+    avatar: "h-24 w-24",
+    label: "Rei do lobby",
+  },
+  2: {
+    card: "bg-surface text-ink",
+    order: "sm:order-1",
+    avatar: "h-20 w-20",
+    label: "Vice",
+  },
+  3: {
+    card: "bg-tint-peach text-ink",
+    order: "sm:order-3",
+    avatar: "h-20 w-20",
+    label: "Bronze honroso",
+  },
+};
+
+function PlayerAvatar({
+  player,
+  className,
+}: {
+  player: RankingListPlayer;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative shrink-0 overflow-hidden rounded-full border-pop border-line bg-surface-2 ${className ?? ""}`}
+    >
+      {player.photoUrl ? (
+        <Image
+          src={player.photoUrl}
+          alt={player.name}
+          fill
+          className="object-cover"
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center font-display font-extrabold text-ink">
+          {getInitials(player.name)}
+        </div>
+      )}
+    </div>
+  );
 }
 
-function getRankStyles(position: number) {
-  switch (position) {
-    case 1:
-      return {
-        border: "border-[#FFD700]/80",
-        glow: "shadow-[0_0_40px_rgba(255,215,0,0.5)]",
-        gradient: "from-[#FFD700]/20 via-[#FFA500]/10 to-transparent",
-        text: "text-[#FFD700]",
-      };
-    case 2:
-      return {
-        border: "border-[#C0C0C0]/80",
-        glow: "shadow-[0_0_35px_rgba(192,192,192,0.4)]",
-        gradient: "from-[#C0C0C0]/15 via-[#A8A8A8]/10 to-transparent",
-        text: "text-[#C0C0C0]",
-      };
-    case 3:
-      return {
-        border: "border-[#CD7F32]/80",
-        glow: "shadow-[0_0_30px_rgba(205,127,50,0.4)]",
-        gradient: "from-[#CD7F32]/15 via-[#B8860B]/10 to-transparent",
-        text: "text-[#CD7F32]",
-      };
-    default:
-      return {
-        border: "border-white/10",
-        glow: "",
-        gradient: "from-white/5 to-transparent",
-        text: "text-white/60",
-      };
+function PlayerSubtitle({ player }: { player: RankingListPlayer }) {
+  const soloRank = getPlayerSoloRankLabel(player);
+  const riotId = getPlayerRiotIdLabel(player);
+  if (soloRank) {
+    return <span className="truncate text-xs font-semibold opacity-75">{soloRank}</span>;
   }
+  if (riotId) {
+    return <span className="truncate text-xs font-medium opacity-60">{riotId}</span>;
+  }
+  return <span className="text-xs font-medium opacity-60">Ver perfil completo</span>;
+}
+
+function WinLossChips({ stats }: { stats: PlayerCareerStats }) {
+  return (
+    <div className="flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums">
+      <span className="rounded-md border-2 border-line bg-tint-mint px-1.5 py-0.5 text-ink">
+        {stats.wins}V
+      </span>
+      <span className="rounded-md border-2 border-line bg-tint-red px-1.5 py-0.5 text-ink">
+        {stats.losses}D
+      </span>
+    </div>
+  );
+}
+
+function StatusStickers({
+  player,
+  isClown,
+}: {
+  player: RankingListPlayer;
+  isClown: boolean;
+}) {
+  const { mvpCount, dudCount } = player.careerStats;
+  if (!isClown && mvpCount === 0 && dudCount === 0) {
+    return <span className="text-xs text-muted">—</span>;
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {isClown ? (
+        <span className="pop-chip -rotate-2 bg-pop-yellow px-2 py-0.5 text-[11px] text-pure-black">
+          🤡 Palhaço da semana
+        </span>
+      ) : null}
+      {mvpCount > 0 ? (
+        <span className="pop-chip rotate-1 bg-tint-pink px-2 py-0.5 text-[11px]">
+          MVP x{mvpCount}
+        </span>
+      ) : null}
+      {dudCount > 0 ? (
+        <span className="pop-chip -rotate-1 bg-surface-2 px-2 py-0.5 text-[11px]">
+          Pior x{dudCount}
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 export function RankingList({ players, clownPlayerId = null }: RankingListProps) {
@@ -80,123 +143,186 @@ export function RankingList({ players, clownPlayerId = null }: RankingListProps)
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: { staggerChildren: 0.08 },
+      transition: { staggerChildren: 0.06 },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, x: -30, scale: 0.95 },
+    hidden: { opacity: 0, y: 16 },
     visible: {
       opacity: 1,
-      x: 0,
-      scale: 1,
-      transition: { duration: 0.5, ease: "easeOut" },
+      y: 0,
+      transition: { duration: 0.35, ease: "easeOut" },
     },
   };
+
+  if (players.length === 0) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="pop-card flex flex-col items-center gap-4 bg-tint-yellow p-12 text-center"
+      >
+        <span className="pop-sticker h-20 w-20 -rotate-6 bg-surface">
+          <Trophy className="h-9 w-9 text-ink" />
+        </span>
+        <p className="font-display text-xl font-extrabold tracking-tight text-ink">
+          Nenhum jogador cadastrado ainda.
+        </p>
+      </motion.div>
+    );
+  }
+
+  const podium = players.slice(0, 3);
+  const rest = players.slice(3);
 
   return (
     <motion.div
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="grid gap-4"
+      className="flex flex-col gap-8"
     >
-      {players.map((player, index) => {
-        const position = index + 1;
-        const styles = getRankStyles(position);
-        const isTopThree = position <= 3;
+      <div className="grid items-end gap-5 sm:grid-cols-3">
+        {podium.map((player, index) => {
+          const position = (index + 1) as 1 | 2 | 3;
+          const styles = PODIUM_STYLES[position];
+          const isClown = player.id === clownPlayerId;
 
-        return (
-          <motion.div key={player.id} variants={itemVariants}>
-            <Link
-              href={playerProfilePath(player.id)}
-              className={`group relative flex items-center gap-6 overflow-hidden rounded-2xl border bg-gradient-to-r p-6 transition-all hover:border-accent/60 hover:scale-[1.01] ${styles.border} ${styles.gradient} ${styles.glow}`}
+          return (
+            <motion.div
+              key={player.id}
+              variants={itemVariants}
+              className={styles.order}
             >
-              <div
-                className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border backdrop-blur-sm transition-transform group-hover:scale-110 ${styles.border} ${isTopThree ? "bg-black/60" : "bg-white/10"}`}
-              >
-                {getRankIcon(position) || (
-                  <span className={`text-2xl font-bold ${styles.text}`}>
-                    {position}
-                  </span>
+              <Link
+                href={playerProfilePath(player.id)}
+                className={cn(
+                  "pop-card pop-press relative flex flex-col items-center gap-3 px-5 py-6 text-center",
+                  styles.card,
                 )}
-              </div>
-
-              <div className="relative shrink-0">
-                {player.id === clownPlayerId ? <ClownBadge size="sm" /> : null}
-                <div className="relative h-20 w-20 overflow-hidden rounded-full border-2 border-white/20 shadow-lg transition-transform group-hover:scale-110">
-                  {player.photoUrl ? (
-                    <Image
-                      src={player.photoUrl}
-                      alt={player.name}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-white/10 to-white/5 text-xl font-bold text-white/30">
-                      {getInitials(player.name)}
-                    </div>
+              >
+                <span className="absolute left-4 top-3 font-display text-5xl font-extrabold leading-none tracking-tight sm:text-6xl">
+                  {position}
+                </span>
+                <span
+                  className={cn(
+                    "pop-chip absolute right-3 top-3 px-2 py-0.5 text-[10px] uppercase tracking-[0.1em]",
+                    position === 1 ? "rotate-3 bg-surface text-ink" : "-rotate-2",
                   )}
-                </div>
-              </div>
+                >
+                  {styles.label}
+                </span>
 
-              <div className="flex flex-1 items-center justify-between gap-4">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <h3 className="font-display text-2xl font-bold tracking-tight text-white">
+                <div className="relative mt-8">
+                  {isClown ? <ClownBadge size="md" /> : null}
+                  <PlayerAvatar
+                    player={player}
+                    className={cn(styles.avatar, "text-2xl")}
+                  />
+                </div>
+
+                <div className="flex min-w-0 max-w-full flex-col items-center gap-0.5">
+                  <h3 className="max-w-full truncate font-display text-2xl font-extrabold tracking-tight">
                     {player.name}
                   </h3>
                   {player.customTitle ? (
-                    <span className="text-xs font-semibold italic text-[#FFD700]/85">
+                    <span className="text-xs font-bold italic opacity-80">
                       “{player.customTitle}”
                     </span>
                   ) : null}
-                  {getPlayerSoloRankLabel(player) ? (
-                    <span className="text-xs text-primary/90">
-                      {getPlayerSoloRankLabel(player)}
-                    </span>
-                  ) : getPlayerRiotIdLabel(player) ? (
-                    <span className="truncate text-xs text-white/45">
-                      {getPlayerRiotIdLabel(player)}
-                    </span>
-                  ) : (
-                    <span className="text-sm text-white/50">
-                      Ver perfil completo
-                    </span>
-                  )}
+                  <PlayerSubtitle player={player} />
                 </div>
 
-                <div className="flex flex-col items-end gap-1">
-                  <div className="flex items-baseline gap-2">
-                    <span
-                      className={`text-4xl font-bold ${isTopThree ? styles.text : "text-white"}`}
-                    >
-                      {player.score}
-                    </span>
-                    <span className="text-sm text-white/50">PDLs</span>
-                  </div>
-                  {isTopThree ? (
-                    <span
-                      className={`text-xs font-semibold uppercase tracking-wider ${styles.text}`}
-                    >
-                      Top {position}
+                <div className="flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums">
+                  <span className="rounded-md border-2 border-line bg-surface px-1.5 py-0.5 text-ink">
+                    {player.careerStats.wins}V · {player.careerStats.losses}D
+                  </span>
+                  {player.careerStats.mvpCount > 0 ? (
+                    <span className="rounded-md border-2 border-line bg-tint-pink px-1.5 py-0.5 text-ink">
+                      MVP x{player.careerStats.mvpCount}
                     </span>
                   ) : null}
                 </div>
-              </div>
-            </Link>
-          </motion.div>
-        );
-      })}
 
-      {players.length === 0 ? (
-        <motion.div
-          variants={itemVariants}
-          className="flex flex-col items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-12 text-center"
-        >
-          <Trophy className="h-16 w-16 text-white/20" />
-          <p className="text-lg text-white/50">
-            Nenhum jogador cadastrado ainda.
-          </p>
+                <div className="font-mono text-2xl font-extrabold tabular-nums">
+                  {player.score}
+                  <span className="ml-1 text-sm font-bold opacity-70">PDL</span>
+                </div>
+              </Link>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {rest.length > 0 ? (
+        <motion.div variants={itemVariants} className="pop-card overflow-hidden">
+          <div className="hidden grid-cols-[56px_minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1.4fr)_96px] items-center gap-4 border-b-2 border-line bg-surface-2 px-5 py-3 text-xs font-bold uppercase tracking-[0.1em] text-muted md:grid">
+            <span>#</span>
+            <span>Jogador</span>
+            <span>V / D</span>
+            <span>Status</span>
+            <span className="text-right">PDL</span>
+          </div>
+
+          <ul>
+            {rest.map((player, index) => {
+              const position = index + 4;
+              const isClown = player.id === clownPlayerId;
+
+              return (
+                <motion.li
+                  key={player.id}
+                  variants={itemVariants}
+                  className="border-t-2 border-line/15 first:border-t-0"
+                >
+                  <Link
+                    href={playerProfilePath(player.id)}
+                    className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-tint-yellow md:grid-cols-[56px_minmax(0,1.8fr)_minmax(0,1fr)_minmax(0,1.4fr)_96px] md:gap-4 md:px-5"
+                  >
+                    <span className="font-mono text-lg font-bold tabular-nums text-muted">
+                      {String(position).padStart(2, "0")}
+                    </span>
+
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="relative">
+                        {isClown ? <ClownBadge size="sm" /> : null}
+                        <PlayerAvatar player={player} className="h-11 w-11 text-sm" />
+                      </div>
+                      <div className="flex min-w-0 flex-col text-ink">
+                        <span className="truncate font-display text-lg font-extrabold leading-tight tracking-tight">
+                          {player.name}
+                        </span>
+                        {player.customTitle ? (
+                          <span className="truncate text-xs font-bold italic text-primary">
+                            “{player.customTitle}”
+                          </span>
+                        ) : (
+                          <PlayerSubtitle player={player} />
+                        )}
+                        <div className="mt-1 md:hidden">
+                          <WinLossChips stats={player.careerStats} />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="hidden md:block">
+                      <WinLossChips stats={player.careerStats} />
+                    </div>
+
+                    <div className="hidden md:block">
+                      <StatusStickers player={player} isClown={isClown} />
+                    </div>
+
+                    <span className="text-right font-mono text-lg font-extrabold tabular-nums text-ink">
+                      {player.score}
+                      <span className="ml-1 text-xs font-bold text-muted">PDL</span>
+                    </span>
+                  </Link>
+                </motion.li>
+              );
+            })}
+          </ul>
         </motion.div>
       ) : null}
     </motion.div>

@@ -38,17 +38,17 @@ export function GameCardRevealOverlay({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#04070f]/95 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-paper p-4"
+      style={{
+        backgroundImage:
+          "radial-gradient(rgb(var(--dot) / var(--dot-alpha)) 1.2px, transparent 1.2px)",
+        backgroundSize: "18px 18px",
+      }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
     >
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-1/4 top-0 h-[120%] w-px bg-gradient-to-b from-transparent via-primary/30 to-transparent" />
-        <div className="absolute right-1/4 top-0 h-[120%] w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent" />
-      </div>
-
       <AnimatePresence mode="wait">
         {phase === "spin" ? (
           <motion.div
@@ -56,19 +56,28 @@ export function GameCardRevealOverlay({
             className="flex w-full max-w-md flex-col items-center gap-6"
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 1.02, filter: "blur(8px)" }}
+            exit={{ opacity: 0, scale: 1.04, rotate: 2 }}
             transition={{ duration: 0.35 }}
           >
-            <p className="font-display text-xl tracking-wide text-white/90">
-              Sorteando cartinha…
-            </p>
+            <h2 className="text-center font-display text-3xl font-extrabold tracking-tight text-ink">
+              Sorteando{" "}
+              <span className="inline-block -rotate-2 rounded-xl border-pop border-line bg-pop-yellow px-2 text-pure-black shadow-pop">
+                cartinha…
+              </span>
+            </h2>
             <div
-              className="relative w-full overflow-hidden rounded-2xl border-2 border-white/15 bg-black/50 shadow-[0_0_60px_rgba(230,195,87,0.15)]"
+              className="relative w-full overflow-hidden rounded-pop border-pop border-line bg-surface shadow-pop-lg"
               style={{ height: VIEW_H }}
             >
-              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-12 bg-gradient-to-b from-black/90 to-transparent" />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-12 bg-gradient-to-t from-black/90 to-transparent" />
-              <div className="pointer-events-none absolute left-0 right-0 top-1/2 z-20 h-[2px] -translate-y-1/2 bg-primary/80 shadow-[0_0_20px_rgba(230,195,87,0.9)]" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-10 border-b-2 border-line bg-surface/75" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-10 border-t-2 border-line bg-surface/75" />
+              <div
+                className="pointer-events-none absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 border-y-pop border-primary"
+                style={{ height: ITEM_H }}
+              />
+              <span className="pop-sticker absolute left-2 top-1/2 z-30 h-8 w-8 -translate-y-1/2 -rotate-6 bg-primary text-sm text-pure-white shadow-pop-sm">
+                ▶
+              </span>
 
               <motion.div
                 className="will-change-transform px-2"
@@ -82,7 +91,7 @@ export function GameCardRevealOverlay({
                 {rouletteSlots.map((slot) => (
                   <div
                     key={slot.key}
-                    className="box-border flex w-full shrink-0 overflow-hidden border-b border-white/10 bg-[#0a0e12]"
+                    className="box-border flex w-full shrink-0 overflow-hidden border-b-2 border-line bg-surface-2"
                     style={{ height: ITEM_H }}
                   >
                     {slot.imageUrl ? (
@@ -94,9 +103,9 @@ export function GameCardRevealOverlay({
                         draggable={false}
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-white/[0.06] to-black/50">
+                      <div className="flex h-full w-full items-center justify-center bg-tint-lilac">
                         <ImageOff
-                          className="h-10 w-10 text-white/20"
+                          className="h-10 w-10 text-muted"
                           aria-hidden
                         />
                       </div>
@@ -105,7 +114,7 @@ export function GameCardRevealOverlay({
                 ))}
               </motion.div>
             </div>
-            <p className="text-center text-xs text-white/40">
+            <p className="text-center text-sm text-muted">
               Só as artes passam na roleta — nome e regras vêm depois.
             </p>
           </motion.div>
@@ -117,14 +126,14 @@ export function GameCardRevealOverlay({
             animate={{ opacity: 1 }}
             transition={{ duration: 0.35 }}
           >
-            {/* Halo atrás da carta */}
-            <motion.div
-              aria-hidden
-              className="pointer-events-none absolute left-1/2 top-1/2 h-[min(70vh,520px)] w-[min(92vw,380px)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-amber-400/35 via-yellow-200/20 to-amber-600/25 blur-[48px]"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            />
+            <motion.span
+              className="pop-chip z-20 -rotate-2 bg-pop-yellow text-sm text-pure-black shadow-pop-sm"
+              initial={{ opacity: 0, y: -12, rotate: -12 }}
+              animate={{ opacity: 1, y: 0, rotate: -2 }}
+              transition={{ delay: 0.3, type: "spring", damping: 12, stiffness: 260 }}
+            >
+              🃏 Cartinha da rodada
+            </motion.span>
 
             {/* Ondas que saem da carta */}
             <div
@@ -135,7 +144,7 @@ export function GameCardRevealOverlay({
                 <motion.div
                   key={i}
                   aria-hidden
-                  className="pointer-events-none absolute left-1/2 top-1/2 aspect-[3/4] w-[min(85%,340px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-primary/50"
+                  className="pointer-events-none absolute left-1/2 top-1/2 aspect-[3/4] w-[min(85%,340px)] -translate-x-1/2 -translate-y-1/2 rounded-pop border-pop border-primary"
                   initial={{ scale: 0.85, opacity: 0.55 }}
                   animate={{ scale: 1.35 + i * 0.12, opacity: 0 }}
                   transition={{
@@ -171,7 +180,7 @@ export function GameCardRevealOverlay({
                 style={{ transformStyle: "preserve-3d" }}
               >
                 <motion.div
-                  className="relative overflow-hidden rounded-2xl border-2 border-white/25 bg-[#0a0e12] shadow-[0_8px_0_rgba(0,0,0,0.45),0_32px_64px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.06)_inset]"
+                  className="relative overflow-hidden rounded-pop border-pop border-line bg-surface-2 shadow-pop-lg"
                   animate={{ y: [0, -6, 0] }}
                   transition={{
                     duration: 3.2,
@@ -180,42 +189,19 @@ export function GameCardRevealOverlay({
                   }}
                 >
                   {card.imageUrl ? (
-                    <>
-                      {/* eslint-disable-next-line @next/next/no-img-element -- URLs arbitrárias */}
-                      <img
-                        src={card.imageUrl}
-                        alt={card.title}
-                        className="block w-full object-cover"
-                        draggable={false}
-                      />
-                      {/* Brilho que atravessa a carta uma vez */}
-                      <motion.div
-                        aria-hidden
-                        className="pointer-events-none absolute inset-0"
-                        initial={{ x: "-120%", skewX: -12 }}
-                        animate={{ x: "120%" }}
-                        transition={{
-                          duration: 1.05,
-                          delay: 0.35,
-                          ease: [0.22, 0.61, 0.36, 1],
-                        }}
-                        style={{
-                          background:
-                            "linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.12) 45%, rgba(255,248,220,0.35) 50%, rgba(255,255,255,0.1) 55%, transparent 100%)",
-                          width: "45%",
-                        }}
-                      />
-                    </>
+                    // eslint-disable-next-line @next/next/no-img-element -- URLs arbitrárias
+                    <img
+                      src={card.imageUrl}
+                      alt={card.title}
+                      className="block w-full object-cover"
+                      draggable={false}
+                    />
                   ) : (
-                    <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#1a1520] via-[#0d121c] to-[#080a10] p-8">
-                      <ImageOff
-                        className="h-16 w-16 text-white/25"
-                        aria-hidden
-                      />
+                    <div className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 bg-tint-lilac p-8">
+                      <ImageOff className="h-16 w-16 text-muted" aria-hidden />
                       <span className="sr-only">{card.title}</span>
                     </div>
                   )}
-                  <div className="pointer-events-none absolute inset-0 rounded-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]" />
                 </motion.div>
               </motion.div>
             </div>
@@ -227,7 +213,8 @@ export function GameCardRevealOverlay({
             >
               <Button
                 type="button"
-                className="min-w-[200px] shadow-[0_0_24px_rgba(230,195,87,0.25)]"
+                size="lg"
+                className="min-w-[220px]"
                 onClick={onContinue}
               >
                 Ir para a partida

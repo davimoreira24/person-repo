@@ -1,4 +1,6 @@
 import { headers } from "next/headers";
+import { Lock } from "lucide-react";
+import { buttonStyles } from "@/components/ui/button-styles";
 import { listWalletLinks } from "@/lib/queries/wallet";
 import { CopyLinkButton } from "./_components/copy-link-button";
 
@@ -25,21 +27,26 @@ export default async function AdminCarteirasPage({
 }: AdminCarteirasPageProps) {
   if (!isAuthorized(searchParams.token)) {
     return (
-      <section className="mx-auto flex w-full max-w-lg flex-col gap-4 px-6 pb-20 pt-28">
-        <h1 className="font-display text-3xl font-bold text-white">Carteiras</h1>
-        <form className="flex flex-col gap-3">
-          <label className="flex flex-col gap-2 text-sm text-white/70">
+      <section className="mx-auto flex w-full max-w-lg flex-col gap-6 px-6 pb-20 pt-12">
+        <div className="flex flex-col gap-2">
+          <span className="pop-eyebrow">Área restrita</span>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink">
+            Carteiras
+          </h1>
+        </div>
+        <form className="pop-card relative flex flex-col gap-4 p-6">
+          <span className="pop-sticker absolute -right-3 -top-4 h-12 w-12 rotate-12 bg-pop-yellow text-pure-black">
+            <Lock className="h-5 w-5" aria-hidden />
+          </span>
+          <label className="flex flex-col gap-2 text-xs font-bold uppercase tracking-[0.14em] text-muted">
             Token de admin (SEASON_RESET_SECRET)
             <input
               name="token"
               type="password"
-              className="rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-white"
+              className="w-full rounded-xl border-pop border-line bg-surface px-4 py-2.5 text-sm font-medium normal-case tracking-normal text-ink transition-shadow focus:shadow-pop focus:outline-none"
             />
           </label>
-          <button
-            type="submit"
-            className="w-fit rounded-xl bg-accent px-4 py-2 font-semibold text-black"
-          >
+          <button type="submit" className={buttonStyles({ className: "w-fit" })}>
             Entrar
           </button>
         </form>
@@ -53,25 +60,43 @@ export default async function AdminCarteirasPage({
   const links = await listWalletLinks();
 
   return (
-    <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 pb-20 pt-28">
+    <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-6 pb-20 pt-12">
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl font-bold text-white">Carteiras</h1>
-        <p className="text-white/60">
+        <span className="pop-eyebrow">Admin</span>
+        <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+          Carteiras
+        </h1>
+        <p className="text-muted">
           Link privado e permanente de cada jogador. Mande pra cada um no privado; quem
           tiver o link aposta e compra no nome da pessoa.
         </p>
       </header>
-      <ul className="flex flex-col divide-y divide-white/5 rounded-2xl border border-white/10 bg-white/5">
-        {links.map((l) => {
+      <ul className="pop-card flex flex-col overflow-hidden p-0">
+        {links.map((l, i) => {
           const url = `${origin}/carteira/${l.token}`;
           return (
-            <li key={l.playerId} className="flex items-center justify-between gap-4 px-5 py-3">
+            <li
+              key={l.playerId}
+              className={`flex items-center justify-between gap-4 px-5 py-3 ${
+                i > 0 ? "border-t-2 border-dashed border-line/20" : ""
+              }`}
+            >
               <div className="flex min-w-0 flex-col">
-                <span className="font-semibold text-white">{l.name}</span>
-                <span className="truncate text-xs text-white/40">{url}</span>
+                <span className="font-display font-extrabold tracking-tight text-ink">
+                  {l.name}
+                </span>
+                <span className="truncate font-mono text-xs text-muted">{url}</span>
               </div>
               <div className="flex shrink-0 items-center gap-3">
-                <span className="text-sm text-[#FFD700]">{l.coins} 🪙</span>
+                <span className="inline-flex items-center gap-1.5 font-mono text-sm font-bold tabular-nums text-ink">
+                  <span
+                    aria-hidden
+                    className="inline-grid h-5 w-5 place-items-center rounded-full border-2 border-line bg-pop-yellow font-display text-[10px] font-extrabold leading-none text-pure-black"
+                  >
+                    $
+                  </span>
+                  {l.coins}
+                </span>
                 <CopyLinkButton url={url} />
               </div>
             </li>

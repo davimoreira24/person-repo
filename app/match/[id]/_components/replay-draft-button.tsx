@@ -81,7 +81,7 @@ export function ReplayDraftButton({ players, disabled }: ReplayDraftButtonProps)
       </Button>
 
       {errorMessage ? (
-        <span className="text-xs text-red-300">{errorMessage}</span>
+        <span className="text-xs font-bold text-pop-red">{errorMessage}</span>
       ) : null}
 
       <AnimatePresence>

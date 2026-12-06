@@ -21,43 +21,47 @@ export function PlayerRiotStats({ player, compact = false }: PlayerRiotStatsProp
 
   if (!riotId) {
     return (
-      <p className="text-[11px] text-white/35">Riot ID não vinculado</p>
+      <p className="text-[11px] font-medium text-muted">Riot ID não vinculado</p>
     );
   }
 
   if (compact) {
     return (
-      <div className="flex flex-col gap-0.5 text-[11px] text-white/50">
-        <span className="truncate text-white/65">{riotId}</span>
-        {soloRank ? <span className="text-primary/90">{soloRank}</span> : null}
+      <div className="flex flex-col gap-0.5 text-[11px] text-muted">
+        <span className="truncate font-mono text-ink/80">{riotId}</span>
+        {soloRank ? <span className="font-bold text-primary">{soloRank}</span> : null}
       </div>
     );
   }
 
   return (
-    <div className="w-full rounded-2xl border border-white/10 bg-black/25 px-4 py-4">
-      <p className="mb-3 text-center text-[10px] font-semibold uppercase tracking-[0.25em] text-white/45">
-        Conta Riot
-      </p>
-      <div className="flex flex-col items-center gap-2 text-sm">
-        <span className="font-medium text-white/90">{riotId}</span>
+    <div className="w-full px-1 py-1">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+          Conta Riot
+        </h2>
+        <span className="pop-chip rotate-2 bg-tint-lilac px-2.5 py-0.5 text-[10px] uppercase tracking-[0.1em]">
+          Solo/Duo
+        </span>
+      </div>
+      <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-line bg-surface-2 px-4 py-4 text-sm">
+        <span className="font-mono font-bold text-ink">{riotId}</span>
         {soloRank ? (
-          <span className="text-primary">{soloRank}</span>
+          <span className="font-bold text-primary">{soloRank}</span>
         ) : (
-          <span className="text-white/40">Sem elo Solo/Duo</span>
+          <span className="text-muted">Sem elo Solo/Duo</span>
         )}
         {winrate ? (
-          <span className="text-xs text-white/55">
-            Winrate Solo/Duo: {winrate}
+          <span className="text-xs font-medium text-muted">
+            Winrate Solo/Duo:{" "}
+            <span className="font-mono font-bold tabular-nums text-ink">{winrate}</span>
           </span>
         ) : null}
       </div>
 
       {champs.length > 0 ? (
         <div className="mt-4">
-          <p className="mb-2 text-center text-[10px] uppercase tracking-wide text-white/40">
-            Top mastery
-          </p>
+          <p className="pop-eyebrow mb-2 text-center">Top mastery</p>
           <div className="flex flex-wrap justify-center gap-2">
             {champs.map((c) => (
               <div
@@ -71,14 +75,16 @@ export function PlayerRiotStats({ player, compact = false }: PlayerRiotStatsProp
                     alt={c.name}
                     width={40}
                     height={40}
-                    className="rounded-lg border border-white/15"
+                    className="rounded-lg border-2 border-line shadow-pop-sm"
                   />
                 ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 text-[10px] text-white/50">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-line bg-surface-2 text-[10px] font-bold text-muted">
                     ?
                   </div>
                 )}
-                <span className="truncate text-[9px] text-white/55">{c.name}</span>
+                <span className="w-full truncate text-center text-[9px] font-semibold text-muted">
+                  {c.name}
+                </span>
               </div>
             ))}
           </div>

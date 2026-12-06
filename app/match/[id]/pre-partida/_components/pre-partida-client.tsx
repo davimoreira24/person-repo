@@ -89,11 +89,7 @@ export function PrePartidaClient({
   };
 
   return (
-    <div className="relative min-h-[80vh] overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#0a1220] via-[#060a12] to-[#04070f] shadow-[0_0_80px_rgba(79,114,255,0.12)]">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-primary/10 blur-[100px]" />
-        <div className="absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-accent/10 blur-[100px]" />
-      </div>
+    <div className="pop-card relative min-h-[80vh] overflow-hidden">
 
       <AnimatePresence mode="wait">
         {revealPhase !== "idle" ? (
@@ -112,54 +108,57 @@ export function PrePartidaClient({
           >
             <header className="flex flex-col items-center gap-3 text-center">
               <motion.div
-                className="flex items-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.35em] text-primary"
+                className="pop-chip -rotate-2 bg-pop-yellow px-4 py-1.5 text-[11px] uppercase tracking-[0.12em] text-pure-black shadow-pop-sm"
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 Pré-partida
               </motion.div>
-              <h1 className="font-display text-3xl tracking-tight text-white sm:text-4xl">
-                Bravura dos crias
+              <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
+                Bravura dos{" "}
+                <span className="inline-block rotate-2 rounded-xl border-pop border-line bg-primary px-2 text-pure-white shadow-pop">
+                  crias
+                </span>
               </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-white/55">
+              <p className="max-w-xl text-sm leading-relaxed text-muted">
                 Marque quem aceita a{" "}
-                <span className="text-primary">Carta de Bravura</span>: campeão
+                <span className="font-bold text-primary">Carta de Bravura</span>: campeão
                 aleatório na rota dele (Meraki). Quem vencer ganha{" "}
-                <span className="text-primary">+{BRAVURA_WIN_BONUS} PDL</span>{" "}
+                <span className="font-mono font-bold text-primary">+{BRAVURA_WIN_BONUS} PDL</span>{" "}
                 extra além do time.
               </p>
               {loadout.gameMode === "draft" ? (
-                <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] uppercase tracking-wide text-white/50">
+                <span className="pop-chip rotate-1 bg-tint-pink text-[10px] uppercase tracking-[0.1em]">
                   Modo Draft
                 </span>
               ) : null}
               {loadout.championsRandom ? (
-                <div className="mt-1 max-w-lg rounded-2xl border border-accent/35 bg-accent/10 px-4 py-3 text-xs leading-relaxed text-accent/95">
+                <div className="mt-1 max-w-lg rounded-xl border-2 border-line bg-tint-lilac px-4 py-3 text-xs leading-relaxed text-ink">
                   A lobby já tem <strong>Campeões aleatórios</strong> para todos
                   — Bravura fica indisponível nesta partida. Confirme para ir ao
                   campo.
                 </div>
               ) : null}
               {loadout.selectedCard ? (
-                <div className="mt-2 flex max-w-md items-center gap-3 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-left">
+                <div className="mt-2 flex max-w-md -rotate-1 items-center gap-3 rounded-pop border-pop border-line bg-tint-yellow px-4 py-3 text-left shadow-pop-sm">
                   {loadout.selectedCard.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={loadout.selectedCard.imageUrl}
                       alt=""
-                      className="h-14 w-20 shrink-0 rounded-lg object-cover"
+                      className="h-14 w-20 shrink-0 rounded-lg border-2 border-line object-cover"
                     />
                   ) : (
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/15">
-                      <Swords className="h-6 w-6 text-primary" />
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border-2 border-line bg-primary text-pure-white">
+                      <Swords className="h-6 w-6" />
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-widest text-white/40">
-                      Carta da partida
+                    <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">
+                      🃏 Carta da partida
                     </p>
-                    <p className="truncate font-medium text-white">
+                    <p className="truncate font-display font-extrabold text-ink">
                       {loadout.selectedCard.title}
                     </p>
                   </div>
@@ -194,21 +193,21 @@ export function PrePartidaClient({
             </div>
 
             {errorMessage ? (
-              <div className="rounded-xl border border-red-400/45 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+              <div className="rounded-xl border-2 border-line bg-tint-red px-4 py-3 text-sm font-medium text-ink">
                 {errorMessage}
               </div>
             ) : null}
 
-            <footer className="flex flex-col items-center gap-4 border-t border-white/10 pt-6 sm:flex-row sm:justify-between">
-              <div className="text-center text-xs text-white/45 sm:text-left">
+            <footer className="flex flex-col items-center gap-4 border-t-2 border-dashed border-line/30 pt-6 sm:flex-row sm:justify-between">
+              <div className="text-center text-xs text-muted sm:text-left">
                 {bravuraAvailable ? (
                   <>
-                    <span className="text-white/70">{bravuraCount}</span>{" "}
+                    <span className="font-mono font-bold tabular-nums text-ink">{bravuraCount}</span>{" "}
                     {bravuraCount === 1
                       ? "jogador com Bravura"
                       : "jogadores com Bravura"}
                     {bravuraCount > 0 ? (
-                      <span className="mt-1 block text-primary/80">
+                      <span className="mt-1 block font-medium text-primary">
                         Ao confirmar, sorteamos o campeão de cada um na rota.
                       </span>
                     ) : (
@@ -226,7 +225,7 @@ export function PrePartidaClient({
                 size="lg"
                 onClick={handleConfirm}
                 disabled={isPending}
-                className="min-w-[240px] gap-2 shadow-[0_0_32px_rgba(230,195,87,0.2)]"
+                className="min-w-[240px] gap-2"
               >
                 {isPending ? (
                   <>
@@ -269,16 +268,16 @@ function TeamLoadoutColumn({
   onToggle: (id: number) => void;
   disabled: boolean;
 }) {
-  const border =
-    accent === "primary" ? "border-primary/30" : "border-accent/30";
-  const titleColor = accent === "primary" ? "text-primary" : "text-accent";
+  const tint = accent === "primary" ? "bg-tint-pink" : "bg-tint-lilac";
+  const labelFill =
+    accent === "primary" ? "bg-primary" : "bg-accent";
 
   return (
     <div
-      className={`rounded-3xl border ${border} bg-black/25 p-4 backdrop-blur-sm sm:p-5`}
+      className={`rounded-pop border-pop border-line ${tint} p-4 shadow-pop sm:p-5`}
     >
       <h2
-        className={`mb-4 font-display text-sm uppercase tracking-[0.3em] ${titleColor}`}
+        className={`mb-4 inline-block -rotate-2 rounded-lg border-2 border-line px-3 py-0.5 font-display text-lg font-extrabold tracking-tight text-pure-white shadow-pop-sm ${labelFill}`}
       >
         {label}
       </h2>
@@ -319,11 +318,11 @@ function PlayerLoadoutRow({
       onClick={onToggle}
       disabled={!bravuraAvailable || disabled}
       whileTap={bravuraAvailable ? { scale: 0.98 } : undefined}
-      className={`group flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${
+      className={`group flex w-full items-center gap-3 rounded-xl border-2 border-line p-3 text-left transition-[transform,box-shadow,background-color] duration-100 ${
         active
-          ? "border-primary/55 bg-gradient-to-r from-primary/15 to-primary/5 shadow-[0_0_24px_rgba(230,195,87,0.15)]"
-          : "border-white/10 bg-white/[0.03] hover:border-white/20 hover:bg-white/[0.06]"
-      } ${!bravuraAvailable ? "cursor-default opacity-80" : ""}`}
+          ? "bg-tint-yellow shadow-pop"
+          : "bg-surface hover:-translate-y-px hover:shadow-pop-sm"
+      } ${!bravuraAvailable ? "cursor-default hover:translate-y-0 hover:shadow-none" : ""}`}
     >
       <Avatar src={player.photoUrl ?? undefined} alt={player.name} size="md" />
       <div className="min-w-0 flex-1">
@@ -333,27 +332,27 @@ function PlayerLoadoutRow({
             alt={player.laneLabel}
             width={16}
             height={16}
-            className="h-4 w-4 object-contain opacity-80"
+            className="h-4 w-4 object-contain"
           />
-          <span className="truncate font-medium text-white">{player.name}</span>
+          <span className="truncate font-bold text-ink">{player.name}</span>
         </div>
-        <span className="text-[11px] text-white/45">{player.laneLabel}</span>
+        <span className="text-[11px] text-muted">{player.laneLabel}</span>
         {player.championName && !bravuraAvailable ? (
-          <span className="mt-0.5 block text-[11px] text-primary/90">
+          <span className="mt-0.5 block text-[11px] font-bold text-primary">
             {player.championName}
           </span>
         ) : null}
       </div>
       {bravuraAvailable ? (
         <div
-          className={`flex shrink-0 flex-col items-center gap-1 rounded-xl border px-2.5 py-2 transition ${
+          className={`flex shrink-0 flex-col items-center gap-1 rounded-xl border-2 px-2.5 py-2 transition ${
             active
-              ? "border-primary/50 bg-primary/20 text-primary"
-              : "border-white/10 bg-black/30 text-white/35 group-hover:border-primary/30 group-hover:text-white/55"
+              ? "rotate-3 border-line bg-primary text-pure-white shadow-pop-sm"
+              : "border-dashed border-line/40 bg-surface-2 text-muted group-hover:border-line group-hover:text-ink"
           }`}
         >
           <Shield className="h-4 w-4" />
-          <span className="text-[9px] font-semibold uppercase tracking-wide">
+          <span className="text-[9px] font-bold uppercase tracking-[0.08em]">
             Bravura
           </span>
         </div>
@@ -376,12 +375,14 @@ function BravuraRevealScreen({
       animate={{ opacity: 1 }}
     >
       <motion.div
-        className="flex items-center gap-2 text-primary"
+        className="flex items-center gap-3 text-ink"
         animate={{ scale: phase === "done" ? [1, 1.05, 1] : 1 }}
         transition={{ duration: 0.5 }}
       >
-        <Shield className="h-8 w-8" />
-        <span className="font-display text-2xl tracking-wide text-white">
+        <span className="pop-sticker h-12 w-12 -rotate-6 bg-primary text-pure-white">
+          <Shield className="h-6 w-6" />
+        </span>
+        <span className="font-display text-3xl font-extrabold tracking-tight text-ink">
           {phase === "spinning" ? "Sorteando Bravuras…" : "Destinos selados"}
         </span>
       </motion.div>
@@ -401,12 +402,14 @@ function BravuraRevealScreen({
               type: "spring",
               damping: 18,
             }}
-            className="rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/10 to-black/50 p-4"
+            className={`rounded-pop border-pop border-line p-4 shadow-pop ${
+              i % 2 === 0 ? "bg-tint-yellow" : "bg-tint-mint"
+            }`}
           >
-            <p className="text-[10px] uppercase tracking-widest text-white/45">
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60">
               {row.playerName}
             </p>
-            <p className="mt-1 font-display text-xl text-primary">
+            <p className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink">
               {phase === "done" ? row.championName : "…"}
             </p>
           </motion.div>
@@ -414,7 +417,7 @@ function BravuraRevealScreen({
       </div>
 
       {phase === "done" ? (
-        <p className="text-xs text-white/40">Indo para o campo…</p>
+        <p className="text-xs font-medium text-muted">Indo para o campo…</p>
       ) : null}
     </motion.div>
   );

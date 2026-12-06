@@ -33,7 +33,7 @@ export function Avatar({ src, alt, size = "md", className }: AvatarProps) {
   return (
     <motion.div
       className={cn(
-        "relative flex items-center justify-center overflow-hidden rounded-full bg-secondary/50 text-sm font-semibold uppercase text-primary",
+        "relative flex items-center justify-center overflow-hidden rounded-full border-2 border-line bg-tint-yellow text-sm font-bold uppercase text-ink",
         className,
       )}
       style={{ width: dimension, height: dimension }}

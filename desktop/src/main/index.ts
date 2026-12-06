@@ -6,6 +6,7 @@ import {
   app,
   ipcMain,
   nativeImage,
+  nativeTheme,
   shell,
 } from "electron";
 import path from "node:path";
@@ -21,6 +22,8 @@ const ICON = path.join(ROOT, "assets", "icon.png");
 const TRAY_ICON = path.join(ROOT, "assets", "tray.png");
 const SETUP_HTML = path.join(ROOT, "renderer", "setup.html");
 const PRELOAD = path.join(__dirname, "..", "preload.js");
+
+const windowBackground = () => (nativeTheme.shouldUseDarkColors ? "#181614" : "#f2ecdf");
 const STARTED_HIDDEN = process.argv.includes("--hidden");
 
 let mainWindow: BrowserWindow | null = null;
@@ -113,10 +116,10 @@ function ensureMainWindow(): BrowserWindow {
     minWidth: 900,
     minHeight: 600,
     show: false,
-    backgroundColor: "#05080f",
+    backgroundColor: windowBackground(),
     icon: ICON,
     autoHideMenuBar: true,
-    title: "Person dos Crias",
+    title: "person dos crias",
     webPreferences: { contextIsolation: true, sandbox: true },
   });
 
@@ -152,7 +155,7 @@ function showStatusWindow() {
     width: 460,
     height: 620,
     resizable: false,
-    backgroundColor: "#05080f",
+    backgroundColor: windowBackground(),
     icon: ICON,
     autoHideMenuBar: true,
     title: "Person Desktop",
