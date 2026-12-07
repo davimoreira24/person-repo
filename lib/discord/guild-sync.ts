@@ -71,9 +71,9 @@ export async function gatherMatchPlayersInLobby(matchId: number): Promise<VoiceM
   return { moved, linked: rows.length };
 }
 
-/** Best-effort, pra rodar logo depois de criar a partida. */
+/** Best-effort, pra rodar logo depois de criar a partida. Só age com DISCORD_AUTO_MOVE=true. */
 export async function autoMoveMatchPlayersToTeamVoice(matchId: number): Promise<void> {
-  if (!getBotConfig()) return;
+  if (process.env.DISCORD_AUTO_MOVE?.trim() !== "true" || !getBotConfig()) return;
   try {
     await moveMatchPlayersToTeamVoice(matchId);
   } catch (error) {

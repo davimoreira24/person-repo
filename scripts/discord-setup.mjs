@@ -250,7 +250,7 @@ if (lastRules.length === 0) {
           `**Site:** ${site}`,
           "",
           "• Os times são sorteados no site e aparecem em #partidas.",
-          "• Quando a partida é criada, o bot já joga cada um no canal de voz do seu time (pra isso você precisa estar em call e vinculado).",
+          "• Com `/mover`, o bot joga cada um no canal de voz do seu time; `/juntar` traz todo mundo de volta pro Lobby (pra isso você precisa estar em call e vinculado).",
           "• Ganhou, sobe PDL. Perdeu, desce. MVP e pé-frio são votados no fim.",
           "• Person Coins: aposte, compre ban e capitão. Use `/carteira` aqui no servidor pra pegar seu link (só você vê).",
           "• Não está vinculado? Chama um Organizador.",
