@@ -5,17 +5,16 @@ type Variant = "primary" | "secondary" | "ghost" | "outline";
 type Size = "default" | "sm" | "lg" | "icon";
 
 const baseClasses =
-  "inline-flex items-center justify-center rounded-full font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-xl border-pop border-line font-bold transition-[transform,box-shadow,background-color] duration-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pop-yellow disabled:pointer-events-none disabled:opacity-60";
+
+const pressClasses =
+  "shadow-pop hover:-translate-x-px hover:-translate-y-px hover:shadow-pop-lg active:translate-x-[3px] active:translate-y-[3px] active:shadow-none";
 
 const variantClasses: Record<Variant, string> = {
-  primary:
-    "bg-gradient-to-r from-primary via-primary to-accent text-neutral-foreground shadow-glow hover:shadow-[0_0_50px_rgba(230,195,87,0.55)] focus-visible:ring-primary/80",
-  secondary:
-    "bg-secondary/60 text-neutral-foreground border border-secondary/50 hover:bg-secondary/80 focus-visible:ring-accent/70",
-  ghost:
-    "bg-transparent text-neutral-foreground hover:bg-white/5 border border-transparent focus-visible:ring-accent/70",
-  outline:
-    "bg-transparent text-neutral-foreground border border-white/20 hover:border-accent focus-visible:ring-accent/70",
+  primary: `bg-primary text-pure-white ${pressClasses}`,
+  secondary: `bg-tint-peach text-ink ${pressClasses}`,
+  ghost: "border-transparent bg-transparent text-ink hover:bg-ink/5",
+  outline: `bg-surface text-ink hover:bg-tint-yellow ${pressClasses}`,
 };
 
 const sizeClasses: Record<Size, string> = {

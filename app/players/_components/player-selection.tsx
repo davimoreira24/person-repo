@@ -32,12 +32,15 @@ interface PlayerSelectionProps {
   playMode?: PlayerSelectionMode;
   /** 10–12 abr 2026 (Lisboa): clássico exige a regra "Campeões aleatórios". */
   randomOnlyWeekend?: boolean;
+  /** Jogadores com ticket de capitão (Person Coins), na ordem de compra. */
+  captainQueue?: number[];
 }
 
 export function PlayerSelection({
   players,
   playMode = "classic",
   randomOnlyWeekend = false,
+  captainQueue = [],
 }: PlayerSelectionProps) {
   const router = useRouter();
   const [selected, setSelected] = useState<number[]>([]);
@@ -237,35 +240,41 @@ export function PlayerSelection({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-6">
-        <div className="flex max-w-3xl flex-col gap-2">
-          <span className="text-xs uppercase tracking-[0.35em] text-white/55">
-            Seleção de jogadores
+        <div className="flex max-w-3xl flex-col items-start gap-3">
+          <span className="pop-chip">
+            <span
+              className={`h-2 w-2 rounded-full ${isDraftMode ? "bg-accent" : "bg-primary"}`}
+            />
+            Seleção de jogadores · {isDraftMode ? "modo draft" : "modo clássico"}
           </span>
-          <h2 className="font-display text-3xl tracking-tight text-white md:text-[2rem]">
-            Monte sua lobby
+          <h2 className="font-display text-4xl font-extrabold leading-[1.02] tracking-tight text-ink md:text-5xl">
+            Monte sua{" "}
+            <span className="inline-block -rotate-2 rounded-xl border-pop border-line bg-pop-yellow px-2.5 text-pure-black shadow-pop">
+              lobby
+            </span>
           </h2>
           {isDraftMode ? (
-            <p className="text-sm leading-relaxed text-white/70">
-              Modo <span className="text-primary">Draft</span>: depois de
-              escolher 10 jogadores, dois capitães serão sorteados e vão
-              <em className="not-italic"> escolher seus times</em> alternando
+            <p className="text-sm leading-relaxed text-muted">
+              Modo <b className="text-accent">Draft</b>: depois de escolher 10
+              jogadores, dois capitães serão sorteados e vão
+              <b className="text-ink"> escolher seus times</b> alternando
               picks. As lanes são sorteadas dentro de cada time depois disso.
             </p>
           ) : (
-            <p className="text-sm leading-relaxed text-white/70">
-              Modo <span className="text-primary">Clássico</span>: escolha dez
+            <p className="text-sm leading-relaxed text-muted">
+              Modo <b className="text-primary">Clássico</b>: escolha dez
               jogadores e o app sorteia os dois times de 5 automaticamente.
-              Ative regras em <span className="text-white/85">Condições</span>{" "}
-              (campeões aleatórios, balanceamento, lanes melhoradas, cartas).
+              Ative regras em <b className="text-ink">Condições</b> (campeões
+              aleatórios, balanceamento, lanes melhoradas, cartas).
             </p>
           )}
-          <p className="text-xs text-white/50">
+          <p className="text-xs text-muted">
             {isDraftMode ? (
               <>
                 Prefere sorteio direto?{" "}
                 <Link
                   href="/players"
-                  className="text-accent underline-offset-2 transition hover:text-accent/90 hover:underline"
+                  className="font-bold text-primary underline decoration-2 underline-offset-2 transition hover:text-ink"
                 >
                   Voltar pro Modo Clássico
                 </Link>
@@ -275,7 +284,7 @@ export function PlayerSelection({
                 Quer escolher os times à mão?{" "}
                 <Link
                   href="/players?mode=draft"
-                  className="text-primary underline-offset-2 transition hover:text-primary/90 hover:underline"
+                  className="font-bold text-accent underline decoration-2 underline-offset-2 transition hover:text-ink"
                 >
                   Modo Draft
                 </Link>
@@ -283,38 +292,33 @@ export function PlayerSelection({
             )}
           </p>
           {randomOnlyWeekend ? (
-            <p className="rounded-xl border border-primary/35 bg-primary/10 px-3 py-2 text-xs leading-relaxed text-primary/95">
-              <span className="font-medium">Fim de semana especial</span> (10–12
-              abr, até dom 23h59 — Lisboa): o clássico puro está em pausa. Para
-              jogar clássico nesse período, ligue a regra{" "}
-              <span className="text-primary">Campeões aleatórios</span> em
-              Condições. O <span className="text-primary">Modo Draft</span> está
-              liberado normalmente.
+            <p className="rounded-xl border-pop border-line bg-tint-pink px-3 py-2 text-xs leading-relaxed text-ink shadow-pop-sm">
+              <b>Fim de semana especial</b> (10–12 abr, até dom 23h59 —
+              Lisboa): o clássico puro está em pausa. Para jogar clássico nesse
+              período, ligue a regra <b>Campeões aleatórios</b> em Condições. O{" "}
+              <b>Modo Draft</b> está liberado normalmente.
             </p>
           ) : null}
           {!hasPlayers && (
-            <p className="text-sm text-white/50">
+            <p className="text-sm text-muted">
               Ainda não há jogadores cadastrados. Adicione novos invocadores
               para começar.
             </p>
           )}
         </div>
 
-        <div
-          className="rounded-2xl border border-white/[0.12] bg-[rgba(6,10,18,0.65)] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl sm:p-4"
-          role="search"
-        >
+        <div className="pop-card p-3 sm:p-4" role="search">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-0">
             <div className="min-w-0 flex-1 lg:pr-5">
               <label
                 htmlFor="lobby-player-search"
-                className="mb-2 block text-[10px] font-medium uppercase tracking-[0.22em] text-white/40"
+                className="pop-eyebrow mb-2 block"
               >
                 Buscar na lista
               </label>
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35"
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
                   aria-hidden
                 />
                 <Input
@@ -323,85 +327,65 @@ export function PlayerSelection({
                   onChange={(event) => setSearchTerm(event.target.value)}
                   placeholder="Nome do invocador…"
                   autoComplete="off"
-                  className="h-11 rounded-xl border-white/18 bg-black/35 pl-10 pr-4 text-sm text-white placeholder:text-white/38 focus:border-primary/45 focus:ring-primary/25"
+                  className="h-11 pl-10 pr-4"
                 />
               </div>
             </div>
 
             <div
-              className="hidden h-14 w-px shrink-0 self-stretch bg-gradient-to-b from-transparent via-white/12 to-transparent lg:block"
+              className="hidden w-0 shrink-0 self-stretch border-l-2 border-dashed border-line/25 lg:block"
               aria-hidden
             />
 
-            <div className="h-px w-full bg-gradient-to-r from-transparent via-white/12 to-transparent lg:hidden" />
+            <div className="w-full border-t-2 border-dashed border-line/25 lg:hidden" />
 
             <div className="flex flex-col gap-3 lg:shrink-0 lg:pl-5">
-              <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-white/40 lg:text-right">
-                Atalhos
-              </span>
+              <span className="pop-eyebrow lg:text-right">Atalhos</span>
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:justify-end">
                 <nav
                   className="flex flex-wrap items-center gap-2"
                   aria-label="Atalhos da lobby"
                 >
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="border-white/[0.18] text-white/90 hover:border-primary/45 hover:bg-white/[0.06]"
-                    asChild
-                  >
+                  <Button type="button" size="sm" variant="outline" asChild>
                     <Link href="/ranking" className="gap-1.5">
-                      <Trophy className="h-3.5 w-3.5 opacity-90" />
+                      <Trophy className="h-3.5 w-3.5" />
                       Ranking
                     </Link>
                   </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="border-white/[0.18] text-white/90 hover:border-primary/45 hover:bg-white/[0.06]"
-                    asChild
-                  >
+                  <Button type="button" size="sm" variant="outline" asChild>
                     <Link href="/historico">Histórico</Link>
                   </Button>
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="relative border-white/[0.18] text-white/90 hover:border-primary/45 hover:bg-white/[0.06]"
+                    className="relative"
                     onClick={() => setConditionsOpen(true)}
                   >
-                    <SlidersHorizontal className="h-3.5 w-3.5 opacity-90" />
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
                     Condições
                     {(isDraftMode ? false : balanceTeams) ||
                     improvedLanes ||
                     cartasAtivas ||
                     championsRandom ? (
                       <span
-                        className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(230,195,87,0.8)]"
+                        className="absolute -right-1.5 -top-1.5 h-3.5 w-3.5 rounded-full border-2 border-line bg-primary"
                         aria-hidden
                       />
                     ) : null}
                   </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="border-white/[0.18] text-white/90 hover:border-primary/45 hover:bg-white/[0.06]"
-                    asChild
-                  >
+                  <Button type="button" size="sm" variant="outline" asChild>
                     <Link href="/analytics/campeoes">Campeões</Link>
                   </Button>
                 </nav>
 
-                <div className="hidden h-8 w-px shrink-0 bg-white/10 sm:mx-1 sm:block lg:hidden" />
+                <div className="hidden h-8 w-0 shrink-0 border-l-2 border-dashed border-line/25 sm:mx-1 sm:block lg:hidden" />
 
                 <Button
                   type="button"
                   size="sm"
                   variant="secondary"
-                  className="w-full border border-white/10 sm:w-auto"
+                  className="w-full sm:w-auto"
                   onClick={() => setIsCreateModalOpen(true)}
                 >
                   Novo jogador
@@ -412,41 +396,50 @@ export function PlayerSelection({
         </div>
       </header>
 
-      <div className="rounded-3xl border border-white/[0.12] bg-white/[0.04] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <div className="pop-card bg-tint-yellow p-5">
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
-            <span className="text-sm uppercase tracking-[0.25em] text-primary">
-              {selected.length} / 10 jogadores
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-5">
+            <span
+              className={`inline-flex shrink-0 -rotate-2 items-baseline gap-1.5 self-start rounded-xl border-pop border-line px-3 py-1.5 shadow-pop-sm md:self-center ${
+                selected.length === 10
+                  ? "bg-pop-green text-pure-white"
+                  : "bg-surface text-ink"
+              }`}
+            >
+              <span className="font-mono text-2xl font-bold tabular-nums">
+                {selected.length}/10
+              </span>
+              <span className="text-xs font-bold">jogadores</span>
             </span>
-            <span className="text-xs text-white/50">
+            <span className="text-xs font-medium text-ink/80">
               {isDraftMode
                 ? "Selecione 10 jogadores; capitães e times virão a seguir."
                 : "Selecione exatamente dez jogadores para habilitar o sorteio."}
               {!isDraftMode && balanceTeams ? (
-                <span className="mt-1 block text-primary/90">
-                  Matchmaking balanceado por PDL ativo (Condições).
+                <span className="mt-1 block font-bold text-ink">
+                  ⚖️ Matchmaking balanceado por PDL ativo (Condições).
                 </span>
               ) : null}
               {improvedLanes ? (
-                <span className="mt-1 block text-accent/90">
-                  Lanes melhoradas: sem repetir a mesma rota da última partida
-                  encerrada (Condições).
+                <span className="mt-1 block font-bold text-ink">
+                  🛣️ Lanes melhoradas: sem repetir a mesma rota da última
+                  partida encerrada (Condições).
                 </span>
               ) : null}
               {championsRandom ? (
-                <span className="mt-1 block text-primary/90">
-                  Campeões aleatórios: 1 campeão por rota será sorteado
+                <span className="mt-1 block font-bold text-ink">
+                  🎲 Campeões aleatórios: 1 campeão por rota será sorteado
                   (Condições).
                 </span>
               ) : null}
               {cartasAtivas ? (
-                <span className="mt-1 block text-primary/90">
-                  Cartas ativas: uma cartinha de regra será sorteada ao iniciar
-                  (Condições).
+                <span className="mt-1 block font-bold text-ink">
+                  🃏 Cartas ativas: uma cartinha de regra será sorteada ao
+                  iniciar (Condições).
                 </span>
               ) : null}
               {classicLockedByWeekend ? (
-                <span className="mt-1 block text-amber-300/95">
+                <span className="mt-2 inline-block rounded-lg border-2 border-line bg-pop-red px-2 py-1 font-bold text-pure-white">
                   Clássico em pausa este fim de semana — ligue “Campeões
                   aleatórios” em Condições para liberar.
                 </span>
@@ -463,7 +456,8 @@ export function PlayerSelection({
                 classicLockedByWeekend ||
                 draftOpen
               }
-              className="w-full max-w-[220px] sm:shrink-0"
+              size="lg"
+              className="w-full max-w-[240px] sm:shrink-0"
             >
               {isDraftMode ? (
                 <span className="inline-flex items-center justify-center gap-2">
@@ -477,14 +471,16 @@ export function PlayerSelection({
           </div>
         </div>
         {selectedPlayers.length > 0 && (
-          <div className="mt-4 grid gap-2 text-xs text-white/60 md:grid-cols-2">
+          <div className="mt-5 grid gap-2 border-t-2 border-dashed border-line/30 pt-4 text-xs md:grid-cols-2">
             {selectedPlayers.map((player) => (
               <div
                 key={player.id}
-                className="flex items-center justify-between rounded-xl bg-black/20 px-3 py-2"
+                className="flex items-center justify-between rounded-xl border-2 border-line bg-surface px-3 py-2"
               >
-                <span>{player.name}</span>
-                <span className="text-white/40">Score {player.score}</span>
+                <span className="font-bold text-ink">{player.name}</span>
+                <span className="font-mono tabular-nums text-muted">
+                  Score {player.score}
+                </span>
               </div>
             ))}
           </div>
@@ -492,7 +488,7 @@ export function PlayerSelection({
       </div>
 
       {errorMessage && (
-        <div className="rounded-2xl border border-red-400/50 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+        <div className="rounded-pop border-pop border-line bg-tint-red px-4 py-3 text-sm font-medium text-ink shadow-pop-sm">
           {errorMessage}
         </div>
       )}
@@ -514,7 +510,7 @@ export function PlayerSelection({
             />
           ))
         ) : (
-          <div className="col-span-full rounded-2xl border border-white/10 bg-black/30 p-6 text-center text-sm text-white/50">
+          <div className="col-span-full rounded-pop border-pop border-dashed border-line/40 bg-surface p-6 text-center text-sm font-medium text-muted">
             Nenhum jogador encontrado para &ldquo;{searchTerm}&rdquo;.
           </div>
         )}
@@ -539,6 +535,7 @@ export function PlayerSelection({
           <DraftOverlay
             key="draft-overlay"
             players={selectedPlayers}
+            captainQueue={captainQueue}
             onCancel={() => {
               if (isPending) return;
               setDraftOpen(false);
@@ -567,7 +564,7 @@ export function PlayerSelection({
       <AnimatePresence>
         {editingPlayer && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-pure-black/50 p-4 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -577,12 +574,17 @@ export function PlayerSelection({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 30, opacity: 0 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
-              className="w-full max-w-sm rounded-3xl border border-white/10 bg-neutral/90 p-6"
+              className="w-full max-w-sm rounded-pop border-pop border-line bg-surface p-6 shadow-pop-lg"
             >
-              <h3 className="font-display text-xl text-white">
+              <span className="pop-chip -rotate-2 bg-pop-yellow text-pure-black">
+                PDL
+              </span>
+              <h3 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-ink">
                 Atualizar pontuação
               </h3>
-              <p className="text-sm text-white/60">{editingPlayer.name}</p>
+              <p className="text-sm font-medium text-muted">
+                {editingPlayer.name}
+              </p>
               <form className="mt-4 flex flex-col gap-4" onSubmit={onSubmitScore}>
                 <Input
                   autoFocus
@@ -590,6 +592,7 @@ export function PlayerSelection({
                   min={0}
                   value={scoreDraft}
                   onChange={(event) => setScoreDraft(event.target.value)}
+                  className="font-mono text-lg tabular-nums"
                 />
                 <div className="flex justify-end gap-3">
                   <Button
@@ -611,7 +614,7 @@ export function PlayerSelection({
       <AnimatePresence>
         {isCreateModalOpen && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-pure-black/50 p-4 backdrop-blur-sm"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -621,12 +624,12 @@ export function PlayerSelection({
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
-              className="relative w-full max-w-xl rounded-3xl border border-white/10 bg-neutral/95 p-8 shadow-[0_0_60px_rgba(9,14,24,0.65)]"
+              className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-pop border-pop border-line bg-surface p-8 shadow-pop-lg"
             >
               <button
                 type="button"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="absolute right-4 top-4 rounded-full border border-white/10 bg-white/10 p-2 text-white/60 transition hover:border-white/40 hover:text-white/90"
+                className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-xl border-2 border-line bg-surface text-sm font-bold text-ink shadow-pop-sm transition-[transform,box-shadow,background-color] duration-100 hover:bg-tint-pink active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
                 aria-label="Fechar modal de novo jogador"
               >
                 ✕

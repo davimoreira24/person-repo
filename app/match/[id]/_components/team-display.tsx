@@ -8,6 +8,7 @@ import { PoopStreakBorder } from "@/components/poop-streak-border";
 import { cn } from "@/lib/utils";
 import type { MatchTeamPlayer, MatchWithTeams } from "@/lib/queries/players";
 import { MatchPlayerProfileModal } from "./match-player-profile-modal";
+import { ClownBadge } from "@/components/clown-badge";
 
 /** Vitórias seguidas mínimas para ativar a borda elétrica (dourada). */
 const WIN_STREAK_FOR_ELECTRIC_BORDER = 3;
@@ -96,6 +97,7 @@ interface LolPlayerCardProps {
   team: 1 | 2;
   index: number;
   poopRoastWord?: string;
+  isClown?: boolean;
   onOpenProfile: (player: MatchTeamPlayer) => void;
 }
 
@@ -104,22 +106,11 @@ function LolPlayerCard({
   team,
   index,
   poopRoastWord,
+  isClown = false,
   onOpenProfile,
 }: LolPlayerCardProps) {
   const isBlueSide = team === 1;
-  const sideGradient = isBlueSide
-    ? "from-[#1C2D5A] via-[#27427C] to-[#19233F]"
-    : "from-[#4B1E2B] via-[#7D2F3C] to-[#30151E]";
-  const borderColor = player.isWinner
-    ? "border-[#E6C357]"
-    : isBlueSide
-      ? "border-[#4F72FF]/80"
-      : "border-[#FF655A]/80";
-  const glowColor = player.isWinner
-    ? "shadow-[0_0_35px_rgba(230,195,87,0.6)]"
-    : isBlueSide
-      ? "shadow-[0_0_25px_rgba(79,114,255,0.55)]"
-      : "shadow-[0_0_25px_rgba(255,101,90,0.55)]";
+  const sideTint = isBlueSide ? "bg-tint-lilac" : "bg-tint-red";
   const role = ROLE_ORDER[index] ?? null;
   const roleInfo = role ? ROLE_INFO[role] : null;
 
@@ -127,40 +118,43 @@ function LolPlayerCard({
   const poopBorder = showPoopLossStreakBorder(player, team, index, electricBorder);
 
   const cardSurfaceClass = cn(
-    "group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border-2 bg-gradient-to-b",
-    sideGradient,
-    electricBorder || poopBorder
-      ? "border-transparent shadow-none"
-      : cn(borderColor, glowColor),
-    "transition-transform duration-300 hover:-translate-y-1",
+    "group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-pop border-pop border-line text-ink",
+    sideTint,
+    electricBorder || poopBorder ? "shadow-none" : "shadow-pop",
+    player.isWinner &&
+      !electricBorder &&
+      !poopBorder &&
+      "ring-4 ring-pop-yellow ring-offset-2 ring-offset-surface",
+    "transition-transform duration-150 hover:-translate-y-1",
   );
 
   const cardBody = (
     <>
-      <div className="relative flex-1 overflow-hidden">
+      <div className="relative flex-1 overflow-hidden border-b-pop border-line">
         {player.isMvp && (
-          <div className="absolute left-3 top-3 z-20 flex items-center gap-1 rounded-full border border-yellow-300/60 bg-yellow-300/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-yellow-100 shadow-[0_0_12px_rgba(230,195,87,0.55)]">
+          <div className="pop-chip absolute left-2.5 top-2.5 z-20 -rotate-3 bg-pop-yellow px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-pure-black shadow-pop-sm">
             MVP
           </div>
         )}
         {player.isDud && (
-          <div className="absolute left-3 top-3 z-20 flex items-center gap-1 rounded-full border border-red-400/50 bg-red-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-red-100 shadow-[0_0_12px_rgba(255,80,80,0.45)]">
+          <div className="pop-chip absolute left-2.5 top-2.5 z-20 rotate-2 bg-pop-red px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-pure-white shadow-pop-sm">
             Pior
           </div>
         )}
         {player.bravura && !player.isMvp && !player.isDud ? (
-          <div className="absolute left-3 top-3 z-20 flex items-center gap-1 rounded-full border border-amber-400/50 bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.25em] text-amber-100 shadow-[0_0_12px_rgba(230,195,87,0.4)]">
+          <div className="pop-chip absolute left-2.5 top-2.5 z-20 -rotate-2 bg-tint-peach px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-ink shadow-pop-sm">
             Bravura
           </div>
         ) : null}
         {player.bravura && (player.isMvp || player.isDud) ? (
-          <div className="absolute left-3 top-10 z-20 flex items-center gap-1 rounded-full border border-amber-400/45 bg-amber-500/12 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-amber-100/90">
+          <div className="pop-chip absolute left-2.5 top-10 z-20 rotate-2 bg-tint-peach px-2 py-0.5 text-[9px] uppercase tracking-[0.1em] text-ink shadow-pop-sm">
             Bravura
           </div>
         ) : null}
         {electricBorder && player.winStreak >= WIN_STREAK_FOR_ELECTRIC_BORDER ? (
-          <div className="absolute bottom-3 left-3 z-20 max-w-[calc(100%-1.5rem)] rounded-full border border-primary/50 bg-black/55 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-primary shadow-[0_0_14px_rgba(230,195,87,0.35)]">
-            {player.winStreak} vitórias seguidas
+          <div className="pop-chip absolute bottom-2.5 left-2.5 z-20 max-w-[calc(100%-1.25rem)] -rotate-2 bg-pop-orange px-2 py-0.5 text-[9px] uppercase tracking-[0.08em] text-pure-black shadow-pop-sm">
+            <span className="font-mono tabular-nums">{player.winStreak}</span>{" "}
+            vitórias seguidas
           </div>
         ) : null}
         {electricBorder &&
@@ -168,18 +162,19 @@ function LolPlayerCard({
         team === 1 &&
         index === 0 &&
         player.winStreak < WIN_STREAK_FOR_ELECTRIC_BORDER ? (
-          <div className="absolute bottom-3 left-3 z-20 rounded-full border border-accent/45 bg-black/55 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-accent">
+          <div className="pop-chip absolute bottom-2.5 left-2.5 z-20 bg-surface px-2 py-0.5 text-[9px] uppercase tracking-[0.08em] text-ink">
             Preview borda (demo)
           </div>
         ) : null}
         {poopBorder && player.lossStreak >= LOSS_STREAK_FOR_POOP_BORDER ? (
-          <div className="absolute bottom-3 left-3 z-20 max-w-[calc(100%-1.5rem)] rounded-lg border border-[#6b8f3a]/40 bg-black/70 px-2 py-1 text-[8px] leading-tight text-[#c4d4a8] shadow-[0_0_12px_rgba(45,55,20,0.6)]">
-            <span className="font-semibold tracking-wide text-[#d4c4a0]">
-              💩 {player.lossStreak} derrotas seguidas
+          <div className="absolute bottom-2.5 left-2.5 z-20 max-w-[calc(100%-1.25rem)] rotate-1 rounded-lg border-2 border-line bg-surface px-2 py-1 text-[9px] leading-tight text-ink shadow-pop-sm">
+            <span className="font-bold">
+              💩 <span className="font-mono tabular-nums">{player.lossStreak}</span>{" "}
+              derrotas seguidas
             </span>
-            <span className="mt-0.5 block text-[7px] leading-snug text-[#8a9a6e]">
+            <span className="mt-0.5 block text-[8px] leading-snug text-muted">
               Amuleto Confirmado ·{" "}
-              <span className="font-medium text-[#d8ccb0]">
+              <span className="font-bold text-ink">
                 {poopRoastWord ?? "—"}
               </span>
             </span>
@@ -190,18 +185,18 @@ function LolPlayerCard({
         team === 2 &&
         index === 0 &&
         player.lossStreak < LOSS_STREAK_FOR_POOP_BORDER ? (
-          <div className="absolute bottom-3 left-3 z-20 max-w-[calc(100%-1.5rem)] rounded-lg border border-[#6b8f3a]/35 bg-black/65 px-2 py-1 text-[8px] text-[#b8c898]">
+          <div className="absolute bottom-2.5 left-2.5 z-20 max-w-[calc(100%-1.25rem)] rounded-lg border-2 border-line bg-surface px-2 py-1 text-[9px] text-ink">
             Preview cocô (demo) — borda de derrota
           </div>
         ) : null}
         {roleInfo && (
-          <div className="absolute right-3 top-3 z-20 flex items-center gap-2 rounded-full border border-white/15 bg-black/60 px-3 py-1 text-[10px] uppercase tracking-[0.35em] text-white/70 backdrop-blur-sm">
+          <div className="absolute right-2.5 top-2.5 z-20 flex items-center gap-1.5 rounded-full border-2 border-line bg-surface px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-ink">
             <Image
               src={roleInfo.icon}
               alt={roleInfo.label}
-              width={18}
-              height={18}
-              className="h-[18px] w-[18px] object-contain"
+              width={16}
+              height={16}
+              className="h-4 w-4 object-contain"
             />
             <span className="hidden sm:inline">{roleInfo.label}</span>
           </div>
@@ -215,44 +210,57 @@ function LolPlayerCard({
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-black/60 via-black/30 to-black/60 text-4xl font-bold text-white/40">
+          <div className="flex h-full w-full items-center justify-center font-display text-4xl font-extrabold text-ink/40">
             {getInitials(player.name)}
           </div>
         )}
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-        <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/60 via-black/10 to-transparent opacity-70" />
+        {isClown ? (
+          <div className="absolute bottom-12 right-6 z-20">
+            <ClownBadge size="md" />
+          </div>
+        ) : null}
       </div>
 
-      <div className="relative z-10 flex flex-col gap-2 border-t border-white/10 bg-black/80 px-3 py-2">
+      <div className="relative z-10 flex flex-col gap-1 bg-surface px-3 py-2">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-display text-sm tracking-wide text-white drop-shadow-md">
+          <span className="truncate font-display text-sm font-extrabold tracking-tight text-ink">
             {player.name}
           </span>
-          <span className="shrink-0 text-[10px] uppercase tracking-[0.3em] text-white/60">
+          <span
+            className={cn(
+              "shrink-0 rounded-full border-2 border-line px-1.5 text-[9px] font-bold uppercase tracking-[0.08em] text-pure-white",
+              isBlueSide ? "bg-team-blue" : "bg-team-red",
+            )}
+          >
             {isBlueSide ? "Blue" : "Red"}
           </span>
         </div>
         {player.championName ? (
-          <p className="line-clamp-2 text-[11px] font-medium leading-snug text-primary">
+          <p
+            className={cn(
+              "line-clamp-2 text-[11px] font-bold leading-snug",
+              isBlueSide ? "text-team-blue" : "text-team-red",
+            )}
+          >
             {player.championName}
           </p>
         ) : null}
-        {player.kills != null &&
-        player.deaths != null &&
-        player.assists != null ? (
-          <p className="text-[11px] font-semibold tabular-nums text-white/85">
-            {player.kills}/{player.deaths}/{player.assists}
-          </p>
-        ) : null}
-        <div className="flex items-center justify-between text-[11px] text-white/70">
+        <div className="flex items-end justify-between gap-2 text-[11px]">
           <div className="flex flex-col leading-tight">
-            <span className="text-[10px] uppercase tracking-[0.35em] text-white/40">
+            <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
               PDLs
             </span>
-            <span className="text-xs font-semibold text-white">
+            <span className="font-mono text-xs font-bold tabular-nums text-ink">
               {player.score}
             </span>
           </div>
+          {player.kills != null &&
+          player.deaths != null &&
+          player.assists != null ? (
+            <span className="font-mono text-[11px] font-bold tabular-nums text-ink">
+              {player.kills}/{player.deaths}/{player.assists}
+            </span>
+          ) : null}
         </div>
       </div>
     </>
@@ -271,13 +279,7 @@ function LolPlayerCard({
       onClick={() => onOpenProfile(player)}
     >
       {electricBorder ? (
-        <ElectricBorder
-          color="#E6C357"
-          speed={1.12}
-          chaos={0.13}
-          borderRadius={16}
-          className="h-full w-full"
-        >
+        <ElectricBorder borderRadius={18} className="h-full w-full">
           <div className={cardSurfaceClass}>{cardBody}</div>
         </ElectricBorder>
       ) : poopBorder ? (
@@ -295,65 +297,64 @@ interface TeamDisplayProps {
   match: MatchWithTeams;
   /** Palavra “amuleto” por jogador (só quem tem 3+ derrotas seguidas). */
   poopRoastByPlayerId: Record<number, string>;
+  clownPlayerId?: number | null;
 }
 
 export function TeamDisplay({
   match,
   poopRoastByPlayerId,
+  clownPlayerId = null,
 }: TeamDisplayProps) {
   const [selectedPlayer, setSelectedPlayer] = useState<MatchTeamPlayer | null>(
     null,
   );
 
   return (
-    <div className="relative flex flex-col gap-8 rounded-3xl border border-white/10 bg-gradient-to-b from-[#04070F]/95 via-[#060A13]/92 to-[#090E18]/95 p-6">
+    <div className="pop-card relative flex flex-col gap-8 p-6">
       {match.selectedCard ? (
-        <div className="overflow-hidden rounded-2xl border border-primary/35 bg-gradient-to-r from-primary/10 via-[#1a1510]/90 to-primary/10 shadow-[0_0_30px_rgba(230,195,87,0.12)]">
+        <div className="overflow-hidden rounded-pop border-pop border-line bg-tint-yellow shadow-pop-sm">
           {match.selectedCard.imageUrl ? (
-            <div className="relative aspect-[21/9] max-h-40 w-full overflow-hidden bg-black/30 sm:max-h-48">
+            <div className="relative aspect-[21/9] max-h-40 w-full overflow-hidden border-b-pop border-line bg-surface-2 sm:max-h-48">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={match.selectedCard.imageUrl}
                 alt={match.selectedCard.title}
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0d1218] via-transparent to-transparent" />
             </div>
           ) : null}
           <div className="p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-primary">
-              Cartinha da partida
-            </p>
-            <h3 className="mt-1 font-display text-xl text-white">
+            <span className="pop-chip -rotate-2 bg-surface px-2.5 py-0.5 text-[10px] uppercase tracking-[0.12em]">
+              🃏 Cartinha da partida
+            </span>
+            <h3 className="mt-2 font-display text-xl font-extrabold tracking-tight text-ink">
               {match.selectedCard.title}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/75">
+            <p className="mt-1 text-sm leading-relaxed text-ink/75">
               {match.selectedCard.description}
             </p>
           </div>
         </div>
       ) : null}
       <header className="flex flex-col items-center gap-2 text-center">
-        <span className="text-xs uppercase tracking-[0.45em] text-white/50">
-          Campos da Justiça
-        </span>
-        <h2 className="font-display text-4xl text-white drop-shadow-[0_0_35px_rgba(79,114,255,0.35)]">
+        <span className="pop-eyebrow">Campos da Justiça</span>
+        <h2 className="font-display text-4xl font-extrabold tracking-tight text-ink">
           Summoner&apos;s Rift
         </h2>
         {match.championsRandom && (
-          <span className="mt-1 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-primary">
+          <span className="pop-chip mt-1 rotate-1 bg-tint-lilac text-[10px] uppercase tracking-[0.1em]">
             Campeões aleatórios por rota
           </span>
         )}
         {match.winnerTeam && (
-          <div className="mt-1 flex items-center gap-2 rounded-full border border-yellow-400/50 bg-yellow-300/10 px-3 py-1 text-xs uppercase tracking-[0.35em] text-yellow-100">
-            Time {match.winnerTeam} vitorioso
-          </div>
+          <span className="pop-chip mt-1 -rotate-2 bg-pop-yellow text-xs uppercase tracking-[0.1em] text-pure-black shadow-pop-sm">
+            🏆 Time {match.winnerTeam} vitorioso
+          </span>
         )}
       </header>
 
       <div className="relative flex flex-col gap-12">
-        <div className="flex items-center justify-between gap-3 overflow-x-auto pb-2">
+        <div className="flex items-center justify-between gap-4 overflow-x-auto px-2 pb-3 pt-5">
           {match.teams[1].map((player, index) => (
             <LolPlayerCard
               key={`team1-${player.playerId}`}
@@ -361,20 +362,19 @@ export function TeamDisplay({
               team={1}
               index={index}
               poopRoastWord={poopRoastByPlayerId[player.playerId]}
+              isClown={player.playerId === clownPlayerId}
               onOpenProfile={setSelectedPlayer}
             />
           ))}
         </div>
 
-        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-2">
-          <span className="text-xs uppercase tracking-[0.35em] text-white/40" />
-          <span className="font-display text-5xl text-white drop-shadow-[0_0_40px_rgba(255,245,206,0.55)]">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+          <span className="pop-sticker h-16 w-16 -rotate-6 bg-primary text-2xl text-pure-white">
             VS
           </span>
-          <div className="h-0.5 w-24 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
         </div>
 
-        <div className="flex items-center justify-between gap-3 overflow-x-auto pb-2">
+        <div className="flex items-center justify-between gap-4 overflow-x-auto px-2 pb-3 pt-5">
           {match.teams[2].map((player, index) => (
             <LolPlayerCard
               key={`team2-${player.playerId}`}
@@ -382,6 +382,7 @@ export function TeamDisplay({
               team={2}
               index={index}
               poopRoastWord={poopRoastByPlayerId[player.playerId]}
+              isClown={player.playerId === clownPlayerId}
               onOpenProfile={setSelectedPlayer}
             />
           ))}
@@ -389,11 +390,12 @@ export function TeamDisplay({
 
         <MatchPlayerProfileModal
           player={selectedPlayer}
+          isClown={selectedPlayer?.playerId === clownPlayerId}
           onClose={() => setSelectedPlayer(null)}
         />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-white/10 pt-4 text-xs text-white/40">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t-2 border-dashed border-line/30 pt-4 text-xs text-muted">
         <span>PDLs exibem a pontuação acumulada de cada invocador.</span>
         {match.completedAt && (
           <span>

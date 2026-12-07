@@ -85,7 +85,10 @@ export function ProfileRiotActions({
       </div>
 
       {showLink ? (
-        <div className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-black/35 p-3">
+        <div className="flex flex-col gap-2 rounded-xl border-2 border-line bg-tint-lilac p-3 text-left shadow-pop-sm">
+          <span className="text-xs font-bold uppercase tracking-[0.14em] text-ink/70">
+            Riot ID
+          </span>
           <Input
             placeholder="Nome#TAG"
             value={riotIdInput}
@@ -114,7 +117,11 @@ export function ProfileRiotActions({
         </div>
       ) : null}
 
-      {error ? <p className="text-center text-xs text-red-300">{error}</p> : null}
+      {error ? (
+        <p className="rounded-lg border-2 border-line bg-tint-red px-3 py-1.5 text-center text-xs font-semibold text-ink">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

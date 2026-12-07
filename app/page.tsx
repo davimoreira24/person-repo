@@ -3,7 +3,7 @@ import { HomeHero } from "./_components/home-hero";
 
 export default function Home() {
   return (
-    <div className="relative flex flex-col gap-20">
+    <div className="relative flex flex-col gap-6">
       <HomeHero />
       <FeatureGrid />
     </div>

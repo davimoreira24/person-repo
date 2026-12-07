@@ -45,28 +45,30 @@ export function ChallengeClient({ token, challenge: initial }: ChallengeClientPr
 
   return (
     <motion.div
-      className="mx-auto flex w-full max-w-md flex-col gap-6 rounded-3xl border border-white/10 bg-gradient-to-b from-[#0a1220] via-[#060a12] to-[#04070f] p-6 shadow-[0_0_60px_rgba(79,114,255,0.15)] sm:p-8"
+      className="pop-card mx-auto flex w-full max-w-md flex-col gap-6 p-6 shadow-pop-lg sm:p-8"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
     >
       <div className="flex flex-col items-center gap-2 text-center">
-        <div className="flex items-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-primary">
+        <div className="pop-chip -rotate-2 bg-tint-lilac text-[11px] uppercase tracking-[0.12em] shadow-pop-sm">
           <Swords className="h-3.5 w-3.5" />
           Desafio PDL
         </div>
-        <h1 className="font-display text-2xl text-white">{initial.playerName}</h1>
-        <p className="text-sm leading-relaxed text-white/55">
-          Partida #{initial.matchId}. Sua escolha fica{" "}
-          <span className="text-white/75">anônima</span> até encerrar — ninguém
+        <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-ink">
+          {initial.playerName}
+        </h1>
+        <p className="text-sm leading-relaxed text-muted">
+          Partida <span className="font-mono tabular-nums">#{initial.matchId}</span>. Sua escolha fica{" "}
+          <span className="font-bold text-ink">anônima</span> até encerrar — ninguém
           no stream vê quem ativou.
         </p>
       </div>
 
       {locked ? (
-        <div className="rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-center text-sm text-white/60">
+        <div className="rounded-xl border-2 border-line bg-surface-2 px-4 py-3 text-center text-sm text-ink/75">
           Desafios já foram confirmados para esta partida.
           {active ? (
-            <span className="mt-1 block text-primary">
+            <span className="mt-1 block font-bold text-primary">
               Você entrou no desafio.
             </span>
           ) : (
@@ -80,11 +82,7 @@ export function ChallengeClient({ token, challenge: initial }: ChallengeClientPr
             size="lg"
             disabled={isPending}
             onClick={() => apply(true)}
-            className={`gap-2 ${
-              active
-                ? "shadow-[0_0_28px_rgba(230,195,87,0.25)]"
-                : "border-white/15 bg-white/5 text-white/80 hover:bg-white/10"
-            }`}
+            className="gap-2"
             variant={active ? "primary" : "outline"}
           >
             {isPending && active ? (
@@ -100,11 +98,7 @@ export function ChallengeClient({ token, challenge: initial }: ChallengeClientPr
             variant={!active ? "primary" : "outline"}
             disabled={isPending}
             onClick={() => apply(false)}
-            className={`gap-2 ${
-              !active
-                ? ""
-                : "border-white/15 bg-white/5 text-white/80 hover:bg-white/10"
-            }`}
+            className="gap-2"
           >
             {isPending && !active ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -117,20 +111,20 @@ export function ChallengeClient({ token, challenge: initial }: ChallengeClientPr
       )}
 
       {!locked && active ? (
-        <p className="text-center text-xs text-primary/85">
+        <p className="text-center text-xs font-bold text-primary">
           Desafio ativo — pode mudar até o admin confirmar a pré-partida.
         </p>
       ) : null}
 
       {saved ? (
-        <p className="flex items-center justify-center gap-1.5 text-xs text-emerald-300/90">
+        <p className="flex items-center justify-center gap-1.5 text-xs font-bold text-pop-green">
           <Check className="h-3.5 w-3.5" />
           Escolha salva
         </p>
       ) : null}
 
       {errorMessage ? (
-        <div className="rounded-xl border border-red-400/45 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+        <div className="rounded-xl border-2 border-line bg-tint-red px-4 py-3 text-sm font-medium text-ink">
           {errorMessage}
         </div>
       ) : null}

@@ -60,9 +60,9 @@ export function CampeoesAnalyticsClient({
               key={c.key}
               type="button"
               onClick={() => setSelectedKey(c.key)}
-              className="group flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.04] p-3 text-center transition hover:border-primary/50 hover:bg-white/[0.08]"
+              className="pop-card pop-press group flex flex-col items-center gap-2 p-3 text-center hover:bg-tint-yellow"
             >
-              <div className="relative h-16 w-16 overflow-hidden rounded-xl border border-white/15 bg-black/30 shadow-inner">
+              <div className="relative h-16 w-16 overflow-hidden rounded-xl border-pop border-line bg-surface-2">
                 {c.icon ? (
                   <Image
                     src={c.icon}
@@ -72,20 +72,20 @@ export function CampeoesAnalyticsClient({
                     className="h-full w-full object-cover transition group-hover:scale-105"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-sm font-bold text-white/35">
+                  <div className="flex h-full w-full items-center justify-center font-display text-sm font-extrabold text-muted">
                     {getInitials(c.name)}
                   </div>
                 )}
               </div>
-              <span className="line-clamp-2 text-xs font-medium leading-tight text-white/90">
+              <span className="line-clamp-2 text-xs font-bold leading-tight text-ink">
                 {c.name}
               </span>
               {overall && overall.games > 0 ? (
-                <span className="text-[10px] tabular-nums text-primary/90">
+                <span className="rounded-md border-2 border-line bg-tint-mint px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-ink">
                   {(overall.winRate * 100).toFixed(0)}% · {overall.games}P
                 </span>
               ) : (
-                <span className="text-[10px] text-white/35">0 jogos</span>
+                <span className="font-mono text-[10px] text-muted">0 jogos</span>
               )}
             </button>
           );
@@ -98,7 +98,7 @@ export function CampeoesAnalyticsClient({
             role="dialog"
             aria-modal="true"
             aria-labelledby="champion-modal-title"
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-4 backdrop-blur-sm sm:items-center"
+            className="fixed inset-0 z-50 flex items-end justify-center bg-pure-black/50 p-4 backdrop-blur-sm sm:items-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -110,10 +110,10 @@ export function CampeoesAnalyticsClient({
               exit={{ y: 28, opacity: 0 }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
               onClick={(e) => e.stopPropagation()}
-              className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0c1220] shadow-[0_0_60px_rgba(0,0,0,0.5)]"
+              className="pop-card flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden shadow-pop-lg"
             >
-              <div className="flex items-start gap-4 border-b border-white/10 p-5">
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-white/15">
+              <div className="flex items-start gap-4 border-b-pop border-line bg-tint-yellow p-5">
+                <div className="relative h-20 w-20 shrink-0 -rotate-3 overflow-hidden rounded-xl border-pop border-line bg-surface-2 shadow-pop-sm">
                   {selected.champion.icon ? (
                     <Image
                       src={selected.champion.icon}
@@ -123,7 +123,7 @@ export function CampeoesAnalyticsClient({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="flex h-full w-full items-center justify-center text-lg font-bold text-white/40">
+                    <div className="flex h-full w-full items-center justify-center font-display text-lg font-extrabold text-muted">
                       {getInitials(selected.champion.name)}
                     </div>
                   )}
@@ -131,17 +131,17 @@ export function CampeoesAnalyticsClient({
                 <div className="min-w-0 flex-1 pt-1">
                   <h2
                     id="champion-modal-title"
-                    className="font-display text-xl text-white"
+                    className="font-display text-2xl font-extrabold tracking-tight text-ink"
                   >
                     {selected.champion.name}
                   </h2>
-                  <p className="mt-1 text-xs text-white/45">
+                  <p className="mt-1 text-xs font-bold uppercase tracking-[0.1em] text-ink/60">
                     {selected.champion.positions.join(" · ")}
                   </p>
                   {selected.overall && selected.overall.games > 0 && (
-                    <p className="mt-2 text-sm text-primary/90">
+                    <p className="mt-2 text-sm font-medium text-ink">
                       Win rate global do grupo:{" "}
-                      <span className="font-semibold">
+                      <span className="font-mono font-extrabold tabular-nums text-primary">
                         {(selected.overall.winRate * 100).toFixed(0)}%
                       </span>{" "}
                       · {selected.overall.games} partidas
@@ -151,9 +151,9 @@ export function CampeoesAnalyticsClient({
                 <button
                   type="button"
                   className={buttonStyles({
-                    variant: "ghost",
+                    variant: "outline",
                     size: "icon",
-                    className: "shrink-0 rounded-full",
+                    className: "shrink-0 rounded-full shadow-pop-sm",
                   })}
                   onClick={() => setSelectedKey(null)}
                   aria-label="Fechar"
@@ -163,11 +163,11 @@ export function CampeoesAnalyticsClient({
               </div>
 
               <div className="flex-1 overflow-y-auto p-5">
-                <h3 className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-white/45">
+                <h3 className="pop-eyebrow mb-3">
                   Melhores jogadores (win rate com este campeão)
                 </h3>
                 {selected.board.length === 0 ? (
-                  <p className="text-sm text-white/50">
+                  <p className="rounded-xl border-2 border-dashed border-line/40 px-4 py-6 text-center text-sm font-medium text-muted">
                     Ninguém jogou este campeão em partidas modo aleatório
                     encerradas ainda.
                   </p>
@@ -176,21 +176,29 @@ export function CampeoesAnalyticsClient({
                     {selected.board.map((row, index) => (
                       <li
                         key={row.playerId}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3"
+                        className={`flex items-center justify-between gap-3 rounded-xl border-2 border-line px-4 py-3 ${
+                          index === 0 ? "bg-tint-yellow shadow-pop-sm" : "bg-surface"
+                        }`}
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-primary/15 text-xs font-bold text-primary">
+                          <span
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-line font-mono text-xs font-bold tabular-nums ${
+                              index === 0
+                                ? "-rotate-6 bg-pop-yellow text-pure-black"
+                                : "bg-surface-2 text-ink"
+                            }`}
+                          >
                             {index + 1}
                           </span>
-                          <span className="truncate font-medium text-white">
+                          <span className="truncate font-bold text-ink">
                             {row.playerName}
                           </span>
                         </div>
-                        <div className="shrink-0 text-right text-sm tabular-nums">
-                          <span className="font-semibold text-primary">
+                        <div className="shrink-0 text-right font-mono text-sm tabular-nums">
+                          <span className="font-extrabold text-primary">
                             {(row.winRate * 100).toFixed(0)}%
                           </span>
-                          <span className="ml-2 text-white/45">
+                          <span className="ml-2 text-muted">
                             {row.wins}W / {row.games}P
                           </span>
                         </div>

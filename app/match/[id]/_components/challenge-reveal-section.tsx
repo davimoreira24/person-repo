@@ -17,10 +17,10 @@ export async function ChallengeRevealSection({
   }
 
   return (
-    <div className="rounded-2xl border border-violet-400/30 bg-violet-500/10 p-4 text-sm text-white/75">
-      <div className="mb-3 flex items-center gap-2 text-violet-200">
+    <div className="rounded-pop border-pop border-line bg-tint-lilac p-4 text-sm text-ink shadow-pop-sm">
+      <div className="mb-3 flex items-center gap-2 text-ink">
         <Swords className="h-4 w-4" />
-        <span className="text-[10px] font-semibold uppercase tracking-[0.3em]">
+        <span className="text-[11px] font-bold uppercase tracking-[0.12em]">
           Desafio PDL — revelação
         </span>
       </div>
@@ -28,12 +28,14 @@ export async function ChallengeRevealSection({
         {entries.map((entry) => (
           <li
             key={entry.playerId}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/25 px-3 py-2"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-line bg-surface px-3 py-2"
           >
-            <span className="font-medium text-white">{entry.name}</span>
+            <span className="font-bold text-ink">{entry.name}</span>
             <span
               className={
-                entry.pdlDelta > 0 ? "text-primary" : "text-red-300"
+                entry.pdlDelta > 0
+                  ? "font-bold text-pop-green"
+                  : "font-bold text-pop-red"
               }
             >
               {entry.isWinner ? "Venceu" : "Perdeu"} com desafio (

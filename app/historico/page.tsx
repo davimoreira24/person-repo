@@ -11,28 +11,31 @@ export default async function HistoricoPage() {
   const entries = await getCompletedMatchesHistory();
 
   return (
-    <section className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-6 pb-20 pt-28">
+    <section className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 pb-20 pt-10">
       <header className="flex flex-col gap-6">
         <Link
           href="/"
-          className={buttonStyles({ variant: "ghost", className: "w-fit" })}
+          className={buttonStyles({ variant: "ghost", size: "sm", className: "w-fit" })}
         >
           <ArrowLeft className="h-4 w-4" />
           Voltar
         </Link>
 
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-3">
-            <History className="h-10 w-10 text-accent/90 sm:h-12 sm:w-12" />
-            <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <div className="flex items-end gap-4">
+          <span className="pop-sticker h-16 w-16 shrink-0 -rotate-6 bg-tint-lilac sm:h-20 sm:w-20">
+            <History className="h-8 w-8 text-ink sm:h-10 sm:w-10" />
+          </span>
+          <div className="flex flex-col gap-2">
+            <span className="pop-eyebrow">Arquivo da resenha</span>
+            <h1 className="font-display text-4xl font-extrabold tracking-tight text-ink sm:text-6xl">
               Histórico de partidas
             </h1>
           </div>
-          <p className="text-lg text-white/60">
-            Partidas encerradas, times, MVP e pior da partida — da mais recente
-            para a mais antiga.
-          </p>
         </div>
+        <p className="max-w-2xl text-base font-medium text-muted">
+          Partidas encerradas, times, MVP e pior da partida — da mais recente
+          pra mais antiga. Tudo registrado, ninguém esquece.
+        </p>
       </header>
 
       <MatchHistoryList entries={entries} />

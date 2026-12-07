@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="a">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Person dos Crias · Rebranding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Cormorant+SC:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+/* ============ TEMAS ============ */
+[data-theme="a"] {
+  --bg: #0A0A0B; --surface: #131315; --surface2: #1B1B1E; --text: #F4F4EF; --muted: #85857F;
+  --accent: #C6FF3D; --accent-ink: #0A0A0B; --accent2: #FF4D2E; --accent3: #3DD9FF;
+  --line: rgba(255,255,255,.08); --border: 1px solid var(--line); --radius: 2px; --radius-lg: 4px;
+  --shadow: none; --display: "Anton", sans-serif; --body: "Inter", sans-serif;
+  --display-case: uppercase; --display-track: .01em; --blue: #3DA5FF; --red: #FF4D2E;
+}
+[data-theme="b"] {
+  --bg: #090E1C; --surface: #10182C; --surface2: #172240; --text: #EEF1F8; --muted: #8893AE;
+  --accent: #D9B45A; --accent-ink: #0B1020; --accent2: #4DA3FF; --accent3: #9C7BFF;
+  --line: rgba(217,180,90,.16); --border: 1px solid var(--line); --radius: 12px; --radius-lg: 20px;
+  --shadow: 0 20px 60px -30px rgba(0,0,0,.8); --display: "Cormorant SC", serif; --body: "Manrope", sans-serif;
+  --display-case: none; --display-track: .02em; --blue: #4DA3FF; --red: #E5484D;
+}
+[data-theme="c"] {
+  --bg: #F2ECDF; --surface: #FFFFFF; --surface2: #FFE9D3; --text: #151414; --muted: #5F5A52;
+  --accent: #FF3E8A; --accent-ink: #FFFFFF; --accent2: #2D5BFF; --accent3: #FFD23F;
+  --line: #151414; --border: 2.5px solid #151414; --radius: 14px; --radius-lg: 22px;
+  --shadow: 4px 4px 0 #151414; --display: "Bricolage Grotesque", sans-serif; --body: "Space Grotesk", sans-serif;
+  --display-case: none; --display-track: -.02em; --blue: #2D5BFF; --red: #FF4B3E;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #1a1a1a; font-family: var(--body); color: var(--text); }
+img { display: block; }
+
+/* ============ BARRA DO PROTÓTIPO (fora da marca) ============ */
+.proto-bar { position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 18px; align-items: center;
+  padding: 10px 20px; background: #111; color: #ddd; font: 500 13px/1 Inter, sans-serif; border-bottom: 1px solid #2a2a2a; }
+.proto-bar b { color: #fff; font-weight: 700; margin-right: 4px; }
+.proto-bar .group { display: flex; gap: 4px; align-items: center; }
+.proto-bar button { background: #222; color: #ccc; border: 1px solid #333; padding: 7px 11px; border-radius: 6px; cursor: pointer; font: inherit; }
+.proto-bar button.on { background: #fff; color: #111; border-color: #fff; }
+.proto-bar .hint { margin-left: auto; color: #777; }
+
+/* ============ BASE DA MARCA ============ */
+.stage { background: var(--bg); min-height: calc(100vh - 50px); position: relative; overflow: hidden; }
+.screen { display: none; max-width: 1240px; margin: 0 auto; padding: 28px 40px 60px; position: relative; z-index: 1; }
+.screen.on { display: block; }
+.display { font-family: var(--display); text-transform: var(--display-case); letter-spacing: var(--display-track); font-weight: 700; line-height: .95; }
+[data-theme="a"] .display { font-weight: 400; }
+[data-theme="c"] .display { font-weight: 800; }
+.muted { color: var(--muted); }
+.mono { font-family: "JetBrains Mono", monospace; }
+.card { background: var(--surface); border: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; font: 700 14px var(--body); border-radius: var(--radius);
+  border: var(--border); background: var(--surface2); color: var(--text); cursor: pointer; box-shadow: var(--shadow); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+[data-theme="c"] .btn.primary { border: var(--border); }
+[data-theme="a"] .btn { text-transform: uppercase; letter-spacing: .06em; font-size: 13px; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding: 14px 26px; border: 0; }
+[data-theme="b"] .btn.primary { background: linear-gradient(180deg, #E8C873, #B8923A); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font: 600 12px var(--body); border-radius: 999px; border: var(--border); background: var(--surface); }
+[data-theme="a"] .chip { border-radius: 0; text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.eyebrow { font: 700 12px var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+[data-theme="c"] .eyebrow { color: var(--accent2); }
+
+/* decoração de fundo por tema */
+.deco { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.deco > * { display: none; }
+[data-theme="a"] .deco .da { display: block; position: absolute; inset: 0;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px; mask-image: linear-gradient(180deg, #000 0%, transparent 70%); }
+[data-theme="b"] .deco .db { display: block; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 40% at 50% -5%, rgba(217,180,90,.18), transparent 70%), radial-gradient(ellipse 40% 30% at 90% 20%, rgba(77,163,255,.12), transparent 70%); }
+[data-theme="c"] .deco .dc { display: block; position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(21,20,20,.12) 1.2px, transparent 1.2px); background-size: 18px 18px; }
+
+/* ============ NAV + LOGOS ============ */
+.nav { display: flex; align-items: center; gap: 28px; padding-bottom: 26px; margin-bottom: 36px; border-bottom: var(--border); }
+[data-theme="c"] .nav { border-bottom: 0; }
+.nav .links { display: flex; gap: 22px; font: 600 14px var(--body); color: var(--muted); }
+.nav .links .on { color: var(--text); }
+[data-theme="a"] .nav .links { text-transform: uppercase; font-size: 12px; letter-spacing: .1em; }
+.nav .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+.coin { display: inline-flex; align-items: center; gap: 6px; font: 700 14px var(--body); }
+.coin i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent3); display: inline-grid; place-items: center; font: 800 10px var(--body); color: #111; font-style: normal; }
+[data-theme="a"] .coin i { background: var(--accent); border-radius: 0; transform: rotate(45deg); width: 13px; height: 13px; font-size: 0; }
+[data-theme="b"] .coin i { background: linear-gradient(180deg,#F1D58A,#B8923A); }
+[data-theme="c"] .coin i { border: 2px solid #151414; }
+
+.logo { display: none; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+[data-theme="a"] .logo-a, [data-theme="b"] .logo-b, [data-theme="c"] .logo-c { display: inline-flex; }
+.logo-a .word { font: 400 26px/1 "Anton", sans-serif; letter-spacing: .02em; }
+.logo-a .word span { color: var(--accent); }
+.logo-b .word { font: 700 22px/1 "Cormorant SC", serif; letter-spacing: .06em; }
+.logo-b .word small { display: block; font: 600 9px/1 Manrope; letter-spacing: .4em; color: var(--accent); margin-top: 4px; }
+.logo-c .word { font: 800 24px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.04em; }
+
+/* ============ HOME ============ */
+.hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
+.hero h1 { font-size: 92px; margin: 18px 0 20px; }
+[data-theme="b"] .hero h1 { font-size: 78px; line-height: 1; }
+[data-theme="c"] .hero h1 { font-size: 80px; line-height: .98; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+[data-theme="c"] .hero h1 em { color: var(--text); background: var(--accent3); padding: 0 10px; border: var(--border); border-radius: 12px; display: inline-block; transform: rotate(-2deg); box-shadow: var(--shadow); }
+.hero p.lead { font-size: 18px; line-height: 1.55; max-width: 520px; color: var(--muted); }
+.hero .ctas { display: flex; gap: 12px; margin-top: 30px; }
+.stats { display: flex; gap: 34px; margin-top: 40px; }
+.stats div b { display: block; font: 700 30px var(--display); }
+[data-theme="a"] .stats div b { font-weight: 400; font-size: 38px; }
+.stats div span { font-size: 13px; color: var(--muted); }
+
+.live { padding: 22px; position: relative; }
+.live .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.live .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; }
+.team-mini { display: flex; flex-direction: column; gap: 8px; }
+.team-mini .row { display: flex; align-items: center; gap: 9px; font: 600 13px var(--body); }
+.team-mini.right .row { flex-direction: row-reverse; text-align: right; }
+.champ { width: 34px; height: 34px; border-radius: var(--radius); object-fit: cover; }
+[data-theme="b"] .champ { border-radius: 50%; border: 1.5px solid var(--accent); }
+[data-theme="c"] .champ { border: 2px solid #151414; border-radius: 10px; }
+.vs-badge { font: 400 30px "Anton", sans-serif; color: var(--muted); }
+[data-theme="b"] .vs-badge { font: 700 26px "Cormorant SC", serif; color: var(--accent); }
+[data-theme="c"] .vs-badge { font: 800 22px "Bricolage Grotesque", sans-serif; background: var(--accent); color: #fff; border: var(--border); border-radius: 50%; width: 52px; height: 52px; display: grid; place-items: center; transform: rotate(-8deg); }
+.bar { height: 8px; background: var(--surface2); border-radius: 99px; overflow: hidden; display: flex; margin: 18px 0 8px; }
+[data-theme="c"] .bar { border: 2px solid #151414; height: 14px; }
+.bar .b { background: var(--blue); } .bar .r { background: var(--red); }
+.bar-legend { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+.features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 64px; }
+.feature { padding: 22px; min-height: 170px; display: flex; flex-direction: column; justify-content: space-between; }
+.feature h3 { font-size: 26px; }
+[data-theme="b"] .feature h3 { font-size: 28px; }
+.feature p { font-size: 14px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
+.feature .n { font: 700 12px "JetBrains Mono"; color: var(--accent); }
+[data-theme="c"] .feature:nth-child(1) { background: var(--accent3); }
+[data-theme="c"] .feature:nth-child(2) { background: #C9F2D9; }
+[data-theme="c"] .feature:nth-child(3) { background: var(--surface2); }
+[data-theme="c"] .feature:nth-child(4) { background: #DCE3FF; }
+[data-theme="c"] .feature .n { color: var(--text); }
+[data-theme="a"] .feature:first-child { background: var(--accent); color: var(--accent-ink); }
+[data-theme="a"] .feature:first-child p, [data-theme="a"] .feature:first-child .n { color: rgba(0,0,0,.65); }
+
+.sticker { display: none; }
+[data-theme="c"] .sticker { display: grid; position: absolute; right: -14px; top: -22px; width: 92px; height: 92px; border-radius: 50%; background: var(--accent2); color: #fff;
+  border: var(--border); place-items: center; text-align: center; font: 800 13px/1.05 "Bricolage Grotesque", sans-serif; transform: rotate(12deg); box-shadow: var(--shadow); }
+
+/* ============ RANKING ============ */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 30px; }
+.page-head h2 { font-size: 64px; margin-top: 10px; }
+[data-theme="b"] .page-head h2 { font-size: 58px; }
+.tabs { display: flex; gap: 6px; }
+.tabs span { padding: 9px 14px; font: 600 13px var(--body); border-radius: var(--radius); border: var(--border); color: var(--muted); background: var(--surface); }
+.tabs span.on { background: var(--text); color: var(--bg); }
+[data-theme="a"] .tabs span { text-transform: uppercase; font-size: 11px; letter-spacing: .1em; }
+
+.podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; align-items: end; margin-bottom: 22px; }
+.pod { padding: 22px; text-align: center; position: relative; }
+.pod .place { font: 400 64px/1 "Anton", sans-serif; color: var(--muted); }
+[data-theme="b"] .pod .place { font: 700 56px/1 "Cormorant SC", serif; color: var(--accent); }
+[data-theme="c"] .pod .place { font: 800 54px/1 "Bricolage Grotesque", sans-serif; color: var(--text); }
+.pod.first { padding-top: 34px; padding-bottom: 30px; }
+[data-theme="a"] .pod.first { background: var(--accent); color: var(--accent-ink); }
+[data-theme="a"] .pod.first .place, [data-theme="a"] .pod.first .muted { color: rgba(0,0,0,.6); }
+[data-theme="b"] .pod.first { border-color: var(--accent); background: linear-gradient(180deg, rgba(217,180,90,.14), var(--surface)); }
+[data-theme="c"] .pod.first { background: var(--accent3); transform: rotate(-1deg); }
+.avatar { width: 64px; height: 64px; border-radius: 50%; margin: 12px auto 10px; display: grid; place-items: center; font: 800 22px var(--body); background: var(--surface2); color: var(--text); }
+[data-theme="a"] .avatar { border-radius: 0; clip-path: polygon(25% 0, 100% 0, 75% 100%, 0 100%); width: 74px; }
+[data-theme="a"] .pod.first .avatar { background: #0A0A0B; color: var(--accent); }
+[data-theme="b"] .avatar { border: 2px solid var(--accent); }
+[data-theme="c"] .avatar { border: var(--border); background: #fff; }
+.pod .name { font: 700 20px var(--body); }
+.pod .pdl { font: 700 15px "JetBrains Mono"; margin-top: 6px; }
+
+.rank-table { overflow: hidden; }
+.rank-row { display: grid; grid-template-columns: 60px 1.6fr 1fr 1fr 1.2fr 110px; align-items: center; padding: 14px 22px; border-top: var(--border); font-size: 14px; }
+[data-theme="c"] .rank-row { border-top-width: 2px; }
+.rank-row:first-child { border-top: 0; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.rank-row .pos { font: 700 16px "JetBrains Mono"; color: var(--muted); }
+.rank-row .who { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+.rank-row .who .avatar { width: 34px; height: 34px; margin: 0; font-size: 12px; }
+[data-theme="a"] .rank-row .who .avatar { width: 40px; }
+.wl { display: flex; gap: 3px; }
+.wl i { width: 9px; height: 18px; border-radius: 2px; background: var(--blue); opacity: .9; }
+.wl i.l { background: var(--red); opacity: .55; }
+[data-theme="a"] .wl i { background: var(--accent); border-radius: 0; } [data-theme="a"] .wl i.l { background: #3a3a3a; opacity: 1; }
+[data-theme="c"] .wl i { border: 1.5px solid #151414; background: #3BC97A; opacity: 1; } [data-theme="c"] .wl i.l { background: var(--red); opacity: 1; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; font: 700 11px var(--body); border-radius: 99px; background: var(--surface2); }
+[data-theme="a"] .badge { border-radius: 0; text-transform: uppercase; letter-spacing: .06em; }
+[data-theme="c"] .badge { border: 2px solid #151414; }
+.badge.hot { color: var(--accent2); } [data-theme="a"] .badge.hot { color: var(--accent2); }
+.badge.clown { color: #FF6B9A; } [data-theme="c"] .badge.clown { background: var(--accent); color: #fff; }
+[data-theme="c"] .badge.hot { background: var(--accent3); color: var(--text); }
+.pdl-cell { font: 700 15px "JetBrains Mono"; text-align: right; }
+.delta { font-size: 12px; color: #3BC97A; margin-left: 6px; } .delta.neg { color: var(--red); }
+
+/* ============ PARTIDA ============ */
+.match-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.team { padding: 20px; }
+.team .th { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.team .th h3 { font-size: 28px; white-space: nowrap; }
+.team .th .mono { font-size: 12px; white-space: nowrap; }
+.team.blue .th h3 { color: var(--blue); } .team.red .th h3 { color: var(--red); }
+[data-theme="a"] .team.blue { border-top: 3px solid var(--blue); } [data-theme="a"] .team.red { border-top: 3px solid var(--red); }
+[data-theme="b"] .team.blue { background: linear-gradient(180deg, rgba(77,163,255,.1), var(--surface) 40%); }
+[data-theme="b"] .team.red { background: linear-gradient(180deg, rgba(229,72,77,.1), var(--surface) 40%); }
+[data-theme="c"] .team.blue { background: #DCE3FF; } [data-theme="c"] .team.red { background: #FFDCD6; }
+[data-theme="c"] .team.blue .th h3, [data-theme="c"] .team.red .th h3 { color: var(--text); }
+.pl { display: grid; grid-template-columns: 26px 44px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: var(--border); }
+[data-theme="b"] .pl, [data-theme="a"] .pl { border-top-color: var(--line); }
+[data-theme="c"] .pl { border-top: 2px dashed rgba(21,20,20,.25); }
+.pl:first-of-type { border-top: 0; }
+.pl .lane { width: 22px; height: 22px; opacity: .75; }
+[data-theme="c"] .pl .lane { filter: invert(1); opacity: .8; }
+.pl .champ { width: 44px; height: 44px; }
+.pl .nm b { display: block; font-size: 15px; } .pl .nm span { font-size: 12px; color: var(--muted); }
+.pl .score { font: 700 13px "JetBrains Mono"; color: var(--muted); }
+.captain { font: 800 10px var(--body); padding: 2px 6px; margin-left: 6px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); vertical-align: 2px; }
+[data-theme="c"] .captain { border: 1.5px solid #151414; }
+
+.bets { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.bets h3 { font-size: 26px; }
+.pot { display: flex; justify-content: space-between; align-items: baseline; }
+.pot b { font: 700 34px "JetBrains Mono"; }
+.odds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.odd { padding: 14px; border-radius: var(--radius); border: var(--border); background: var(--surface2); text-align: left; }
+.odd b { display: block; font: 700 22px "JetBrains Mono"; margin-top: 4px; }
+.odd.blue b { color: var(--blue); } .odd.red b { color: var(--red); }
+[data-theme="c"] .odd.blue { background: #DCE3FF; } [data-theme="c"] .odd.red { background: #FFDCD6; }
+[data-theme="c"] .odd b { color: var(--text) !important; }
+.amount { display: flex; gap: 6px; } .amount span { flex: 1; text-align: center; padding: 9px 0; border-radius: var(--radius); border: var(--border); font: 700 13px var(--body); background: var(--surface); }
+.amount span.on { background: var(--text); color: var(--bg); }
+.feed { font-size: 13px; display: flex; flex-direction: column; gap: 8px; }
+.feed div { display: flex; justify-content: space-between; color: var(--muted); } .feed div b { color: var(--text); }
+.banned { display: flex; gap: 8px; align-items: center; margin-top: 18px; padding: 14px 18px; }
+.banned img { width: 36px; height: 36px; filter: grayscale(1); opacity: .6; border-radius: var(--radius); }
+.banned .x { position: relative; }
+.banned .x::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 3px; background: var(--red); transform: rotate(-35deg); }
+
+/* ============ CARTEIRA ============ */
+.wallet-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; }
+.balance { padding: 30px; position: relative; overflow: hidden; }
+.balance .big { font: 400 110px/1 "Anton", sans-serif; margin: 16px 0 6px; display: flex; align-items: center; gap: 14px; }
+[data-theme="b"] .balance .big { font: 600 96px/1 "Cormorant SC", serif; color: var(--accent); }
+[data-theme="c"] .balance .big { font: 800 100px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.05em; }
+[data-theme="a"] .balance { background: var(--accent); color: var(--accent-ink); }
+[data-theme="a"] .balance .muted { color: rgba(0,0,0,.6); }
+[data-theme="c"] .balance { background: var(--accent); color: #fff; }
+[data-theme="c"] .balance .muted { color: rgba(255,255,255,.85); }
+.tx { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(0,0,0,.12); font-size: 14px; }
+[data-theme="b"] .tx { border-top-color: var(--line); }
+[data-theme="c"] .tx { border-top: 2px solid rgba(255,255,255,.35); }
+.tx b { font-family: "JetBrains Mono"; }
+.shop { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.item { padding: 20px; display: flex; flex-direction: column; gap: 10px; min-height: 180px; }
+.item h4 { font-size: 26px; }
+[data-theme="b"] .item h4 { font-size: 28px; }
+.item p { font-size: 13px; color: var(--muted); line-height: 1.5; flex: 1; }
+.item .buy { display: flex; justify-content: space-between; align-items: center; }
+.item .ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--radius); background: var(--surface2); font: 800 18px var(--body); color: var(--accent); }
+[data-theme="a"] .item .ico { background: transparent; border: 1px solid var(--accent); }
+[data-theme="c"] .item .ico { border: var(--border); background: var(--accent3); color: var(--text); }
+[data-theme="c"] .item:nth-child(2) .ico { background: #C9F2D9; } [data-theme="c"] .item:nth-child(3) .ico { background: #DCE3FF; } [data-theme="c"] .item:nth-child(4) .ico { background: var(--surface2); }
+.btn.sm { padding: 9px 14px; font-size: 12px; }
+
+/* ============ DESKTOP ============ */
+.desk { display: grid; grid-template-columns: 440px 1fr; gap: 40px; align-items: start; }
+.win { overflow: hidden; }
+.win .titlebar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: var(--border); font: 600 12px var(--body); color: var(--muted); }
+.win .titlebar .ctrls { display: flex; gap: 14px; font-size: 14px; }
+.win .body { padding: 26px; display: flex; flex-direction: column; gap: 16px; }
+.status { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px; border-radius: var(--radius); border: var(--border); background: var(--surface2); }
+.status .st-ico { width: 34px; height: 34px; border-radius: var(--radius); display: grid; place-items: center; font: 800 13px var(--body); background: var(--bg); color: var(--accent); }
+[data-theme="c"] .status .st-ico { border: 2px solid #151414; background: var(--accent3); color: var(--text); }
+.status b { display: block; font-size: 14px; } .status span { font-size: 12.5px; color: var(--muted); }
+.status .ok { color: #3BC97A; font-weight: 700; }
+[data-theme="a"] .status .ok { color: var(--accent); }
+.toast { width: 380px; padding: 16px; display: grid; grid-template-columns: 42px 1fr; gap: 12px; margin-top: 24px; background: #202020; color: #eee; border-radius: 8px; border: 1px solid #333; font-family: "Segoe UI", Inter, sans-serif; }
+.toast .ti { width: 42px; height: 42px; border-radius: 8px; display: grid; place-items: center; }
+.toast b { font-size: 13px; display: block; } .toast span { font-size: 12.5px; color: #bbb; }
+.tray { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding: 10px 16px; width: 380px; background: #1b1b1b; border-radius: 8px; color: #ccc; font: 12px "Segoe UI", Inter, sans-serif; border: 1px solid #2c2c2c; }
+.tray .ic { width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; }
+.desk-copy h2 { font-size: 60px; margin: 12px 0 18px; }
+[data-theme="b"] .desk-copy h2 { font-size: 54px; }
+.steps { display: flex; flex-direction: column; gap: 14px; margin-top: 26px; }
+.step { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+.step .n { width: 44px; height: 44px; display: grid; place-items: center; font: 700 15px "JetBrains Mono"; border: var(--border); border-radius: var(--radius); background: var(--surface); }
+.step b { display: block; font-size: 16px; margin-bottom: 3px; } .step span { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+/* ============ MARCA ============ */
+.brand-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
+.brand-hero { padding: 40px; min-height: 360px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+.brand-hero .big-logo { transform: scale(2.4); transform-origin: left center; margin: 40px 0 30px; }
+.brand-hero h2 { font-size: 22px; }
+.brand-hero .tag { font-size: 18px; color: var(--muted); max-width: 440px; line-height: 1.5; }
+.palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 20px; }
+.sw { height: 96px; border-radius: var(--radius); border: var(--border); padding: 10px; display: flex; flex-direction: column; justify-content: flex-end; font: 600 11px "JetBrains Mono"; }
+.type { padding: 24px; }
+.type .aa { font-size: 88px; line-height: 1; }
+.voice { padding: 24px; }
+.voice ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.voice li { font-size: 14px; line-height: 1.5; padding-left: 16px; position: relative; }
+.voice li::before { content: ""; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; background: var(--accent); }
+.phrases { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.right-col { display: flex; flex-direction: column; gap: 20px; }
+.theme-copy { display: none; } [data-theme="a"] .tc-a, [data-theme="b"] .tc-b, [data-theme="c"] .tc-c { display: block; }
+span.theme-copy { display: none; } [data-theme="a"] span.tc-a, [data-theme="b"] span.tc-b, [data-theme="c"] span.tc-c { display: inline; }
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div class="group"><b>Direção</b>
+    <button data-t="a" class="on">A · Arena</button>
+    <button data-t="b">B · Hextech Premium</button>
+    <button data-t="c">C · Resenha Pop</button>
+  </div>
+  <div class="group"><b>Tela</b>
+    <button data-s="brand" class="on">Marca</button>
+    <button data-s="home">Home</button>
+    <button data-s="ranking">Ranking</button>
+    <button data-s="match">Partida</button>
+    <button data-s="wallet">Carteira</button>
+    <button data-s="desktop">App desktop</button>
+  </div>
+  <span class="hint">Protótipo estático · dados fictícios</span>
+</div>
+
+<div class="stage">
+  <div class="deco"><div class="da"></div><div class="db"></div><div class="dc"></div></div>
+
+  <!-- Logos reutilizados (template) -->
+  <template id="logos">
+    <a class="logo logo-a">
+      <svg width="34" height="34" viewBox="0 0 34 34"><path d="M8 2h24l-6 30H2z" fill="#C6FF3D"/><path d="M13 9h9.5c3.6 0 5.6 2.2 4.9 5.4-.7 3.3-3.4 5.3-7 5.3h-4.4L14.6 26H10z" fill="#0A0A0B"/><path d="M16.4 13.2l-.9 3.6h3.4c1.3 0 2.2-.7 2.5-1.8.3-1.1-.3-1.8-1.6-1.8z" fill="#C6FF3D"/></svg>
+      <span class="word">PERSON<span>/</span>CRIAS</span>
+    </a>
+    <a class="logo logo-b">
+      <svg width="38" height="42" viewBox="0 0 38 42"><path d="M19 1l17 9.5v21L19 41 2 31.5v-21z" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M19 6l12.5 7v16L19 36 6.5 29V13z" fill="#D9B45A" opacity=".12"/><path d="M14 12h7c3.4 0 5.4 1.9 5.4 4.8s-2 4.9-5.4 4.9h-3.6V30H14z" fill="#D9B45A"/><path d="M17.4 15v3.8h3.2c1.3 0 2-.7 2-1.9s-.7-1.9-2-1.9z" fill="#10182C"/></svg>
+      <span class="word">Person dos Crias<small>LIGA PERSONALIZADA</small></span>
+    </a>
+    <a class="logo logo-c">
+      <svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#FF3E8A" stroke="#151414" stroke-width="2.5" transform="rotate(-8 22 22)"/><text x="22" y="28.5" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="17" fill="#fff" transform="rotate(-8 22 22)">pdc</text></svg>
+      <span class="word">person dos crias</span>
+    </a>
+  </template>
+
+  <!-- ================= MARCA ================= -->
+  <section class="screen on" data-screen="brand">
+    <div class="nav"><span class="logo-slot"></span>
+      <div class="right"><span class="chip"><span class="dot"></span> Proposta de rebranding</span></div>
+    </div>
+    <div class="brand-grid">
+      <div class="card brand-hero">
+        <div>
+          <div class="eyebrow"><span class="theme-copy tc-a">Direção A · Arena</span><span class="theme-copy tc-b">Direção B · Hextech Premium</span><span class="theme-copy tc-c">Direção C · Resenha Pop</span></div>
+          <div class="big-logo"><span class="logo-slot"></span></div>
+        </div>
+        <div>
+          <p class="tag theme-copy tc-a">Cara de liga de e-sports de rua. Preto, verde-limão e tipografia condensada: tudo é placar, ranking e disputa. Feito pra print no grupo.</p>
+          <p class="tag theme-copy tc-b">A evolução natural do que já existe: o dourado e o azul do LoL, mas com tipografia refinada, menos efeitos e cara de produto premium.</p>
+          <p class="tag theme-copy tc-c">Assume a zoeira como marca. Cores de figurinha, bordas grossas, adesivos e humor: o palhaço da semana e o cocô de streak viram protagonistas.</p>
+        </div>
+        <div class="sticker">season<br/>2 tá<br/>on</div>
+      </div>
+      <div class="right-col">
+        <div class="card palette">
+          <div class="sw" style="background:var(--bg);color:var(--text)">fundo</div>
+          <div class="sw" style="background:var(--surface);color:var(--text)">superfície</div>
+          <div class="sw" style="background:var(--text);color:var(--bg)">texto</div>
+          <div class="sw" style="background:var(--accent);color:var(--accent-ink)">destaque</div>
+          <div class="sw" style="background:var(--accent2);color:#fff">apoio</div>
+          <div class="sw" style="background:var(--accent3);color:#111">moeda</div>
+        </div>
+        <div class="card type">
+          <div class="display aa">Aa Crias</div>
+          <p class="muted" style="margin-top:12px;font-size:14px">
+            <span class="theme-copy tc-a">Títulos: Anton · Texto: Inter · Números: JetBrains Mono</span>
+            <span class="theme-copy tc-b">Títulos: Cormorant SC · Texto: Manrope · Números: JetBrains Mono</span>
+            <span class="theme-copy tc-c">Títulos: Bricolage Grotesque · Texto: Space Grotesk · Números: JetBrains Mono</span>
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="card voice" style="margin-top:20px">
+      <div class="eyebrow">Tom de voz</div>
+      <div class="theme-copy tc-a"><ul><li>Frases curtas, em caixa alta nos títulos. Linguagem de narrador de campeonato.</li><li>Números grandes sempre visíveis: PDL, sequência, moedas.</li></ul>
+        <div class="phrases"><span class="chip">VITÓRIA DO AZUL</span><span class="chip">+18 PDL</span><span class="chip">MVP DA RODADA</span><span class="chip">SEQUÊNCIA x4</span></div></div>
+      <div class="theme-copy tc-b"><ul><li>Elegante e confiante, sem gírias nos títulos; a zoeira fica nos detalhes.</li><li>Inspiração direta no cliente do LoL: quem joga reconhece na hora.</li></ul>
+        <div class="phrases"><span class="chip">Vitória · Lado Azul</span><span class="chip">+18 PDL</span><span class="chip">Destaque da partida</span><span class="chip">Season II</span></div></div>
+      <div class="theme-copy tc-c"><ul><li>Fala como o grupo do zap: "amassou", "entregou", "palhaço da semana".</li><li>Cada conquista vira um adesivo colecionável no perfil.</li></ul>
+        <div class="phrases"><span class="chip">amassou</span><span class="chip">+18 PDL</span><span class="chip">palhaço da semana</span><span class="chip">entregou de novo</span></div></div>
+    </div>
+  </section>
+
+  <!-- ================= HOME ================= -->
+  <section class="screen" data-screen="home">
+    <div class="nav"><span class="logo-slot"></span>
+      <div class="links"><span class="on">Início</span><span>Montar partida</span><span>Ranking</span><span>Histórico</span><span>Temporadas</span></div>
+      <div class="right"><span class="coin"><i>$</i>1.240</span><span class="btn primary sm">Nova partida</span></div>
+    </div>
+    <div class="hero">
+      <div>
+        <span class="chip"><span class="dot"></span> Season 2 · faltam 41 dias</span>
+        <h1 class="display"><span class="theme-copy tc-a">A personalizada <em>valendo</em> tudo.</span><span class="theme-copy tc-b">A sua personalizada, <em>levada a sério.</em></span><span class="theme-copy tc-c">Monta o time, <em>aposta</em> e zoa quem perder.</span></h1>
+        <p class="lead">Sorteio de times balanceado por PDL, apostas com Person Coins, ranking da season e o resultado da partida chegando sozinho pelo app.</p>
+        <div class="ctas"><span class="btn primary">Montar partida agora</span><span class="btn">Ver ranking</span></div>
+        <div class="stats"><div><b>312</b><span>partidas jogadas</span></div><div><b>24</b><span>crias no ranking</span></div><div><b>58k</b><span>coins apostados</span></div></div>
+      </div>
+      <div class="card live">
+        <div class="sticker" style="right:auto;left:-30px;top:-40px;transform:rotate(-10deg)">ao<br/>vivo<br/>agora</div>
+        <div class="head"><span class="eyebrow">Partida #213 · ao vivo</span><span class="chip"><span class="dot" style="background:var(--red)"></span> 18:42</span></div>
+        <div class="vs">
+          <div class="team-mini">
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Darius.png"/>Davi</div>
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/LeeSin.png"/>Kaio</div>
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Ahri.png"/>Biel</div>
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Jinx.png"/>Netinho</div>
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Thresh.png"/>Lucas</div>
+          </div>
+          <div class="vs-badge">VS</div>
+          <div class="team-mini right">
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Garen.png"/>Vini</div>
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Vi.png"/>Pedro</div>
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Yasuo.png"/>Rafa</div>
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Caitlyn.png"/>Thiago</div>
+            <div class="row"><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Lulu.png"/>Jão</div>
+          </div>
+        </div>
+        <div class="bar"><div class="b" style="width:62%"></div><div class="r" style="width:38%"></div></div>
+        <div class="bar-legend"><span>Apostas no Azul · 3.100</span><span>1.900 · Vermelho</span></div>
+      </div>
+    </div>
+    <div class="features">
+      <div class="card feature"><span class="n">01</span><div><h3 class="display">Montar partida</h3><p>Escolhe os 10, o sorteio equilibra pelo PDL e manda pro Discord.</p></div></div>
+      <div class="card feature"><span class="n">02</span><div><h3 class="display">Ranking</h3><p>PDL da season, sequências, MVP e o palhaço da semana.</p></div></div>
+      <div class="card feature"><span class="n">03</span><div><h3 class="display">Carteira</h3><p>Ganha coins jogando e apostando. Compra ban, capitão e título.</p></div></div>
+      <div class="card feature"><span class="n">04</span><div><h3 class="display">App desktop</h3><p>Lê o fim de jogo do LoL e preenche o resultado sozinho.</p></div></div>
+    </div>
+  </section>
+
+  <!-- ================= RANKING ================= -->
+  <section class="screen" data-screen="ranking">
+    <div class="nav"><span class="logo-slot"></span>
+      <div class="links"><span>Início</span><span>Montar partida</span><span class="on">Ranking</span><span>Histórico</span><span>Temporadas</span></div>
+      <div class="right"><span class="coin"><i>$</i>1.240</span></div>
+    </div>
+    <div class="page-head">
+      <div><span class="eyebrow">Season 2 · semana 3</span><h2 class="display">Ranking</h2></div>
+      <div class="tabs"><span class="on">Season atual</span><span>Season 1</span><span>Geral</span></div>
+    </div>
+    <div class="podium">
+      <div class="card pod"><div class="place">2</div><div class="avatar">KA</div><div class="name">Kaio</div><div class="muted" style="font-size:13px">14V · 6D</div><div class="pdl">1.284 PDL</div></div>
+      <div class="card pod first"><div class="place">1</div><div class="avatar">DA</div><div class="name">Davi</div><div class="muted" style="font-size:13px">17V · 4D · sequência x5</div><div class="pdl">1.412 PDL</div></div>
+      <div class="card pod"><div class="place">3</div><div class="avatar">BI</div><div class="name">Biel</div><div class="muted" style="font-size:13px">12V · 8D</div><div class="pdl">1.198 PDL</div></div>
+    </div>
+    <div class="card rank-table">
+      <div class="rank-row"><span>#</span><span>Jogador</span><span>Últimas 8</span><span>Partidas</span><span>Status</span><span style="text-align:right">PDL</span></div>
+      <div class="rank-row"><span class="pos">04</span><span class="who"><span class="avatar">NE</span>Netinho</span><span class="wl"><i></i><i></i><i class="l"></i><i></i><i></i><i class="l"></i><i></i><i></i></span><span>19</span><span><span class="badge hot">Em chamas x3</span></span><span class="pdl-cell">1.150<span class="delta">+18</span></span></div>
+      <div class="rank-row"><span class="pos">05</span><span class="who"><span class="avatar">LU</span>Lucas</span><span class="wl"><i></i><i class="l"></i><i></i><i class="l"></i><i></i><i></i><i class="l"></i><i></i></span><span>21</span><span><span class="badge">MVP x4</span></span><span class="pdl-cell">1.122<span class="delta">+12</span></span></div>
+      <div class="rank-row"><span class="pos">06</span><span class="who"><span class="avatar">VI</span>Vini</span><span class="wl"><i class="l"></i><i></i><i></i><i class="l"></i><i class="l"></i><i></i><i></i><i class="l"></i></span><span>18</span><span></span><span class="pdl-cell">1.087<span class="delta neg">−15</span></span></div>
+      <div class="rank-row"><span class="pos">07</span><span class="who"><span class="avatar">PE</span>Pedro</span><span class="wl"><i></i><i class="l"></i><i class="l"></i><i></i><i class="l"></i><i></i><i class="l"></i><i></i></span><span>20</span><span><span class="badge">Capitão</span></span><span class="pdl-cell">1.041<span class="delta">+9</span></span></div>
+      <div class="rank-row"><span class="pos">08</span><span class="who"><span class="avatar">RA</span>Rafa</span><span class="wl"><i class="l"></i><i class="l"></i><i class="l"></i><i></i><i class="l"></i><i class="l"></i><i></i><i class="l"></i></span><span>22</span><span><span class="badge clown">Palhaço da semana</span></span><span class="pdl-cell">962<span class="delta neg">−21</span></span></div>
+    </div>
+  </section>
+
+  <!-- ================= PARTIDA ================= -->
+  <section class="screen" data-screen="match">
+    <div class="nav"><span class="logo-slot"></span>
+      <div class="links"><span>Início</span><span class="on">Partida #213</span><span>Ranking</span><span>Histórico</span></div>
+      <div class="right"><span class="coin"><i>$</i>1.240</span><span class="btn primary sm">Encerrar partida</span></div>
+    </div>
+    <div class="page-head">
+      <div><span class="eyebrow">Partida #213 · em andamento · 18:42</span><h2 class="display">Azul x Vermelho</h2></div>
+      <div class="tabs"><span class="on">Times</span><span>Pré-partida</span><span>Discord</span></div>
+    </div>
+    <div class="match-grid">
+      <div>
+        <div class="teams">
+          <div class="card team blue">
+            <div class="th"><h3 class="display">Time Azul</h3><span class="mono muted">média 1.236 PDL</span></div>
+            <div class="pl"><img class="lane" src="../../public/top.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Darius.png"/><div class="nm"><b>Davi<span class="captain">CAP</span></b><span>Darius · 1.412 PDL</span></div><span class="score">4/1/3</span></div>
+            <div class="pl"><img class="lane" src="../../public/jungle.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/LeeSin.png"/><div class="nm"><b>Kaio</b><span>Lee Sin · 1.284 PDL</span></div><span class="score">2/2/7</span></div>
+            <div class="pl"><img class="lane" src="../../public/mid.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Ahri.png"/><div class="nm"><b>Biel</b><span>Ahri · 1.198 PDL</span></div><span class="score">6/0/2</span></div>
+            <div class="pl"><img class="lane" src="../../public/adc.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Jinx.png"/><div class="nm"><b>Netinho</b><span>Jinx · 1.150 PDL</span></div><span class="score">5/2/4</span></div>
+            <div class="pl"><img class="lane" src="../../public/sup.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Thresh.png"/><div class="nm"><b>Lucas</b><span>Thresh · 1.122 PDL</span></div><span class="score">0/3/12</span></div>
+          </div>
+          <div class="card team red">
+            <div class="th"><h3 class="display">Time Vermelho</h3><span class="mono muted">média 1.229 PDL</span></div>
+            <div class="pl"><img class="lane" src="../../public/top.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Garen.png"/><div class="nm"><b>Vini</b><span>Garen · 1.087 PDL</span></div><span class="score">1/4/2</span></div>
+            <div class="pl"><img class="lane" src="../../public/jungle.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Vi.png"/><div class="nm"><b>Pedro<span class="captain">CAP</span></b><span>Vi · 1.041 PDL</span></div><span class="score">3/3/3</span></div>
+            <div class="pl"><img class="lane" src="../../public/mid.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Yasuo.png"/><div class="nm"><b>Rafa</b><span>Yasuo · 962 PDL</span></div><span class="score">2/7/1</span></div>
+            <div class="pl"><img class="lane" src="../../public/adc.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Caitlyn.png"/><div class="nm"><b>Thiago</b><span>Caitlyn · 1.390 PDL</span></div><span class="score">2/2/1</span></div>
+            <div class="pl"><img class="lane" src="../../public/sup.png"/><img class="champ" src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Lulu.png"/><div class="nm"><b>Jão</b><span>Lulu · 1.665 PDL</span></div><span class="score">0/1/5</span></div>
+          </div>
+        </div>
+        <div class="card banned"><span class="eyebrow" style="margin-right:10px">Bans comprados</span>
+          <span class="x"><img src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/Zed.png"/></span>
+          <span class="x"><img src="https://ddragon.leagueoflegends.com/cdn/14.1.1/img/champion/MasterYi.png"/></span>
+          <span class="muted" style="font-size:13px;margin-left:8px">Rafa baniu Zed · Kaio baniu Master Yi</span></div>
+      </div>
+      <div class="card bets">
+        <div><span class="eyebrow">Apostas</span><h3 class="display" style="margin-top:6px">Quem leva?</h3></div>
+        <div class="pot"><span class="muted">Pote total</span><b>5.000</b></div>
+        <div class="bar" style="margin:0"><div class="b" style="width:62%"></div><div class="r" style="width:38%"></div></div>
+        <div class="odds"><div class="odd blue"><span class="muted" style="font-size:12px">Azul paga</span><b>1.61x</b></div><div class="odd red"><span class="muted" style="font-size:12px">Vermelho paga</span><b>2.63x</b></div></div>
+        <div class="amount"><span>50</span><span class="on">100</span><span>250</span><span>Tudo</span></div>
+        <span class="btn primary" style="justify-content:center">Apostar 100 no Vermelho</span>
+        <div class="feed"><div><span><b>Thiago</b> apostou no Azul</span><b>300</b></div><div><span><b>Biel</b> apostou no Azul</span><b>150</b></div><div><span><b>Jão</b> apostou no Vermelho</span><b>500</b></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CARTEIRA ================= -->
+  <section class="screen" data-screen="wallet">
+    <div class="nav"><span class="logo-slot"></span>
+      <div class="links"><span>Início</span><span>Ranking</span><span class="on">Minha carteira</span></div>
+      <div class="right"><span class="chip">Davi</span></div>
+    </div>
+    <div class="wallet-grid">
+      <div class="card balance">
+        <span class="eyebrow" style="color:inherit;opacity:.75">Saldo de Person Coins</span>
+        <div class="big">1.240</div>
+        <span class="muted">+340 esta semana · 3 apostas certas</span>
+        <div style="margin-top:28px">
+          <div class="tx"><span>Aposta certa · partida #212</span><b>+180</b></div>
+          <div class="tx"><span>Vitória · partida #212</span><b>+50</b></div>
+          <div class="tx"><span>Ban de Yasuo · partida #211</span><b>−400</b></div>
+          <div class="tx"><span>MVP · partida #210</span><b>+80</b></div>
+        </div>
+      </div>
+      <div>
+        <div class="page-head" style="margin-bottom:18px"><div><span class="eyebrow">Loja</span><h2 class="display" style="font-size:48px">Gasta aí</h2></div></div>
+        <div class="shop">
+          <div class="card item"><span class="ico">B</span><h4 class="display">Ban</h4><p>Bane um campeão da próxima partida. Todo mundo vê quem baniu.</p><div class="buy"><span class="coin"><i>$</i>400</span><span class="btn primary sm">Comprar</span></div></div>
+          <div class="card item"><span class="ico">C</span><h4 class="display">Capitão</h4><p>Você escolhe o seu time na próxima partida em vez do sorteio.</p><div class="buy"><span class="coin"><i>$</i>300</span><span class="btn sm">Comprar</span></div></div>
+          <div class="card item"><span class="ico">T</span><h4 class="display">Título</h4><p>Um título personalizado embaixo do seu nome no ranking.</p><div class="buy"><span class="coin"><i>$</i>250</span><span class="btn sm">Comprar</span></div></div>
+          <div class="card item"><span class="ico">+5</span><h4 class="display">PDL extra</h4><p>Converte coins em +5 PDL. Uma vez por semana.</p><div class="buy"><span class="coin"><i>$</i>500</span><span class="btn sm">Comprar</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DESKTOP ================= -->
+  <section class="screen" data-screen="desktop">
+    <div class="nav"><span class="logo-slot"></span>
+      <div class="links"><span>Início</span><span>Ranking</span><span class="on">App desktop</span></div>
+    </div>
+    <div class="desk">
+      <div>
+        <div class="card win">
+          <div class="titlebar"><span>Person Desktop · v0.1.0</span><span class="ctrls"><span>—</span><span>✕</span></span></div>
+          <div class="body">
+            <span class="logo-slot"></span>
+            <div class="status"><span class="st-ico">LoL</span><div><b>League of Legends</b><span><span class="ok">Conectado</span> como davizin#BR1 · em jogo</span></div></div>
+            <div class="status"><span class="st-ico">P</span><div><b>Person</b><span><span class="ok">Pareado</span> como Davi · partida #213</span></div></div>
+            <div class="status"><span class="st-ico">↑</span><div><b>Último envio</b><span>21:14 · partida #212 enviada (10/10 jogadores)</span></div></div>
+            <div style="display:flex;gap:10px"><span class="btn primary sm">Abrir Person</span><span class="btn sm">Desparear</span></div>
+          </div>
+        </div>
+        <div class="toast"><span class="ti" style="background:var(--accent)"><b style="color:var(--accent-ink);font-size:18px">P</b></span><div><b>Resultado enviado pro Person</b><span>Partida #213 · Vitória do Azul. Abra o Person pra confirmar MVP e encerrar.</span></div></div>
+        <div class="tray"><span>^</span><span class="ic" style="background:var(--accent)"></span><span>Person Desktop: em jogo</span><span style="margin-left:auto">21:32</span></div>
+      </div>
+      <div class="desk-copy">
+        <span class="eyebrow">Person Desktop para Windows</span>
+        <h2 class="display">O resultado chega sozinho.</h2>
+        <p class="muted" style="font-size:17px;line-height:1.6;max-width:520px">Fica quietinho na bandeja. Quando a personalizada acaba, lê a tela de fim de jogo do LoL e manda vencedor, campeões e KDA pro Person. Nada de upload de replay.</p>
+        <div class="steps">
+          <div class="step"><span class="n">1</span><div><b>Baixa e instala</b><span>Se o Windows reclamar, "Mais informações" e "Executar assim mesmo".</span></div></div>
+          <div class="step"><span class="n">2</span><div><b>Cola o link da sua carteira</b><span>É assim que o app sabe quem você é.</span></div></div>
+          <div class="step"><span class="n">3</span><div><b>Joga normal</b><span>No fim, o "Encerrar partida" já vem preenchido.</span></div></div>
+        </div>
+        <div style="margin-top:30px"><span class="btn primary">Baixar para Windows</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const tpl = document.getElementById("logos");
+  document.querySelectorAll(".logo-slot").forEach((slot) => slot.replaceWith(tpl.content.cloneNode(true)));
+
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  function setTheme(t) {
+    root.dataset.theme = t;
+    document.querySelectorAll("[data-t]").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+  }
+  function setScreen(s) {
+    document.querySelectorAll(".screen").forEach((el) => el.classList.toggle("on", el.dataset.screen === s));
+    document.querySelectorAll("[data-s]").forEach((b) => b.classList.toggle("on", b.dataset.s === s));
+  }
+  document.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.t)));
+  document.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => setScreen(b.dataset.s)));
+  setTheme(params.get("t") || "a");
+  setScreen(params.get("s") || "brand");
+</script>
+</body>
+</html>

@@ -1,0 +1,248 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-weight: 800;
+  src: url("fonts/bricolage-800.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 500;
+  src: url("fonts/space-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 700;
+  src: url("fonts/space-700.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f2ecdf;
+  --surface: #ffffff;
+  --ink: #151414;
+  --muted: #5f5a52;
+  --line: #151414;
+  --shadow: #151414;
+  --pink: #ff3e8a;
+  --yellow: #ffd23f;
+  --green: #1ca058;
+  --red: #ec4034;
+  --tint-yellow: #ffde70;
+  --tint-mint: #c9f2d9;
+  --tint-lilac: #dce3ff;
+  --dot: rgba(21, 20, 20, 0.11);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #181614;
+    --surface: #25221f;
+    --ink: #f5efe3;
+    --muted: #aca396;
+    --line: #ece4d6;
+    --shadow: #000000;
+    --pink: #ff549a;
+    --yellow: #ffd652;
+    --green: #54d688;
+    --red: #ff685c;
+    --tint-yellow: #564616;
+    --tint-mint: #1e4632;
+    --tint-lilac: #283060;
+    --dot: rgba(245, 239, 227, 0.07);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  font-weight: 500;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+header img {
+  width: 46px;
+  height: 46px;
+  transform: rotate(-6deg);
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+
+h1 {
+  margin: 2px 0 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-weight: 800;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+
+.card {
+  border: 2.5px solid var(--line);
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 14px 16px;
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+.card.lol {
+  background: var(--tint-lilac);
+}
+
+.card.report {
+  background: var(--tint-mint);
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.status.ok {
+  color: var(--green);
+}
+
+.status.warn {
+  color: var(--ink);
+  background: var(--tint-yellow);
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+
+.status.bad,
+.error {
+  color: var(--red);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+input {
+  border: 2.5px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+}
+
+input:focus {
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+button {
+  border: 2.5px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  background: var(--pink);
+  color: #ffffff;
+  box-shadow: 3px 3px 0 var(--shadow);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+button:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+button:active {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+button.ghost {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#paired-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+#paired-actions button {
+  flex: 1;
+}
+
+.hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+footer {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}

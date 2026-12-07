@@ -117,19 +117,20 @@ export function PlayerForm({
 
   const containerClass =
     layout === "card"
-      ? "glass-panel sticky top-8 flex flex-col gap-6 p-6"
+      ? "pop-card sticky top-8 flex flex-col gap-6 p-6"
       : "flex flex-col gap-6";
 
   return (
     <div className={containerClass}>
-      <header className="flex flex-col gap-2">
-        <span className="text-xs uppercase tracking-[0.45em] text-white/50">
+      <header className="flex flex-col items-start gap-2">
+        <span className="pop-chip -rotate-2 bg-tint-yellow">
+          <span className="h-2 w-2 rounded-full bg-primary" />
           Novo jogador
         </span>
-        <h2 className="font-display text-2xl text-white">
-          Adicione para a próxima partida
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+          Bota mais um cria na próxima
         </h2>
-        <p className="text-sm text-white/60">
+        <p className="text-sm text-muted">
           Nome na Person + Riot ID (Nome#TAG). Buscamos elo e champs na API da
           Riot na hora do cadastro.
         </p>
@@ -140,7 +141,9 @@ export function PlayerForm({
           <Label htmlFor="name">Nome na Person</Label>
           <Input id="name" placeholder="Player G4nk" {...register("name")} />
           {errors.name && (
-            <span className="text-xs text-red-300">{errors.name.message}</span>
+            <span className="text-xs font-bold text-pop-red">
+              {errors.name.message}
+            </span>
           )}
         </div>
 
@@ -152,12 +155,14 @@ export function PlayerForm({
             autoComplete="off"
             {...register("riotId")}
           />
-          <span className="text-xs text-white/40">
+          <span className="text-xs text-muted">
             Formato oficial: game name + tag (ex.: Hide on bush#KR1). Região
             padrão: BR.
           </span>
           {errors.riotId && (
-            <span className="text-xs text-red-300">{errors.riotId.message}</span>
+            <span className="text-xs font-bold text-pop-red">
+              {errors.riotId.message}
+            </span>
           )}
         </div>
 
@@ -167,10 +172,13 @@ export function PlayerForm({
             id="score"
             type="number"
             min={0}
+            className="font-mono tabular-nums"
             {...register("score", { valueAsNumber: true })}
           />
           {errors.score && (
-            <span className="text-xs text-red-300">{errors.score.message}</span>
+            <span className="text-xs font-bold text-pop-red">
+              {errors.score.message}
+            </span>
           )}
         </div>
 
@@ -180,13 +188,14 @@ export function PlayerForm({
             id="photo"
             type="file"
             accept="image/png,image/jpeg,image/webp"
+            className="file:mr-3 file:rounded-lg file:border-2 file:border-line file:bg-tint-peach file:px-3 file:py-1 file:text-xs file:font-bold file:text-ink"
             {...register("photo")}
           />
-          <span className="text-xs text-white/40">
+          <span className="text-xs text-muted">
             Use imagens quadradas. Armazenamos no Supabase Storage.
           </span>
           {previewUrl && (
-            <div className="relative mt-2 h-32 w-full overflow-hidden rounded-2xl border border-white/10">
+            <div className="relative mt-2 h-32 w-full overflow-hidden rounded-pop border-pop border-line shadow-pop-sm">
               <Image
                 src={previewUrl}
                 alt="Pré-visualização da foto"
@@ -198,7 +207,7 @@ export function PlayerForm({
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-xs text-red-200">
+          <div className="rounded-xl border-pop border-line bg-tint-red px-4 py-3 text-xs font-medium text-ink shadow-pop-sm">
             {error}
           </div>
         )}

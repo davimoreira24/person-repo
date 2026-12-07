@@ -2,25 +2,22 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 export const buttonStyles = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border-pop border-line text-sm font-bold shadow-pop transition-[transform,box-shadow,background-color] duration-100 hover:-translate-x-px hover:-translate-y-px hover:shadow-pop-lg active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pop-yellow disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default:
-          "bg-accent text-white shadow-glow hover:bg-accent/90 active:scale-95",
-        destructive:
-          "bg-gradient-to-r from-red-600 to-red-800 text-white shadow-[0_0_35px_rgba(255,0,0,0.45)] hover:from-red-700 hover:to-red-900",
-        outline:
-          "border border-white/20 bg-white/5 text-white hover:bg-white/10 hover:border-accent/60",
-        secondary:
-          "bg-white/10 text-white hover:bg-white/20 active:scale-95",
-        ghost: "text-white/70 hover:bg-white/10 hover:text-white",
-        link: "text-accent underline-offset-4 hover:underline",
+        default: "bg-primary text-pure-white",
+        destructive: "bg-pop-red text-pure-white",
+        outline: "bg-surface text-ink hover:bg-tint-yellow",
+        secondary: "bg-tint-peach text-ink",
+        ghost:
+          "border-transparent bg-transparent text-ink/75 shadow-none hover:translate-x-0 hover:translate-y-0 hover:bg-ink/5 hover:text-ink hover:shadow-none active:translate-x-0 active:translate-y-0",
+        link: "border-transparent bg-transparent text-accent underline-offset-4 shadow-none hover:translate-x-0 hover:translate-y-0 hover:underline hover:shadow-none active:translate-x-0 active:translate-y-0",
       },
       size: {
         default: "h-11 px-6 py-2",
         sm: "h-9 rounded-lg px-4",
-        lg: "h-12 rounded-xl px-8",
+        lg: "h-12 rounded-xl px-8 text-base",
         icon: "h-10 w-10",
       },
     },
@@ -34,4 +31,3 @@ export const buttonStyles = cva(
 export type ButtonStylesProps = VariantProps<typeof buttonStyles>;
 
 export { cn };
-

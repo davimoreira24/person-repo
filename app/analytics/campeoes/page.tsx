@@ -35,20 +35,21 @@ export default async function CampeoesAnalyticsPage() {
   );
 
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 pb-24 pt-28">
+    <section className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 pb-24 pt-10">
       <header className="flex flex-col gap-6">
         <Link
           href="/players"
-          className={buttonStyles({ variant: "ghost", className: "w-fit" })}
+          className={buttonStyles({ variant: "ghost", size: "sm", className: "w-fit" })}
         >
           <ArrowLeft className="h-4 w-4" />
           Lobby
         </Link>
         <div className="flex flex-col gap-2">
-          <h1 className="font-display text-4xl font-bold text-white sm:text-5xl">
+          <span className="pop-eyebrow">Analytics · modo aleatório</span>
+          <h1 className="font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">
             Campeões
           </h1>
-          <p className="max-w-2xl text-white/60">
+          <p className="max-w-2xl font-medium text-muted">
             Catálogo do snapshot Meraki (rotas oficiais). Toque em um campeão
             para ver o ranking de jogadores por win rate com ele — apenas
             partidas modo aleatório encerradas contam.

@@ -63,38 +63,40 @@ export function PrePartidaChallengePanel({
 
   return (
     <motion.div
-      className="rounded-3xl border border-violet-400/25 bg-gradient-to-br from-violet-500/10 via-black/20 to-black/40 p-5 sm:p-6"
+      className="rounded-pop border-pop border-line bg-tint-lilac p-5 shadow-pop sm:p-6"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.05 }}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-violet-200">
-            <Swords className="h-4 w-4" />
-            <span className="text-[10px] font-semibold uppercase tracking-[0.35em]">
+          <div className="flex items-center gap-2 text-ink">
+            <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-line bg-accent text-pure-white">
+              <Swords className="h-3.5 w-3.5" />
+            </span>
+            <span className="text-[11px] font-bold uppercase tracking-[0.12em]">
               Desafio PDL
             </span>
           </div>
-          <p className="max-w-xl text-sm leading-relaxed text-white/60">
+          <p className="max-w-xl text-sm leading-relaxed text-ink/75">
             Cada jogador ativa pelo link no Discord. No stream aparece só o
             contador —{" "}
-            <span className="text-white/80">
+            <span className="font-bold text-ink">
               quem entrou no desafio só se revela ao encerrar a partida.
             </span>
           </p>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-display text-4xl text-violet-100">
+            <span className="font-mono text-5xl font-bold tabular-nums text-ink">
               {status.activeCount}
             </span>
-            <span className="text-sm text-white/45">
-              / {status.total} desafios ativos
+            <span className="text-sm font-medium text-ink/70">
+              / <span className="font-mono tabular-nums">{status.total}</span> desafios ativos
             </span>
           </div>
           {status.locked ? (
-            <p className="text-xs text-white/40">Desafios confirmados.</p>
+            <p className="text-xs font-medium text-ink/60">Desafios confirmados.</p>
           ) : (
-            <p className="text-xs text-white/40">
+            <p className="text-xs font-medium text-ink/60">
               Atualiza sozinho enquanto os links forem usados.
             </p>
           )}
@@ -106,7 +108,7 @@ export function PrePartidaChallengePanel({
           size="lg"
           disabled={isPending || status.locked}
           onClick={handleCopy}
-          className="shrink-0 gap-2 border-violet-400/35 bg-violet-500/10 text-violet-100 hover:bg-violet-500/20"
+          className="shrink-0 gap-2"
         >
           {isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -122,7 +124,7 @@ export function PrePartidaChallengePanel({
       </div>
 
       {errorMessage ? (
-        <div className="mt-4 rounded-xl border border-red-400/45 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+        <div className="mt-4 rounded-xl border-2 border-line bg-tint-red px-4 py-3 text-sm font-medium text-ink">
           {errorMessage}
         </div>
       ) : null}

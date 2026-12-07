@@ -5,6 +5,7 @@ import { getPreMatchLoadout } from "@/lib/queries/pre-match";
 import { getChallengeStatus } from "@/lib/queries/challenge";
 import { PrePartidaClient } from "./_components/pre-partida-client";
 import { ArrowLeft } from "lucide-react";
+import { MatchCoinsPanel } from "@/components/match-coins-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function PrePartidaPage({ params }: PrePartidaPageProps) {
         <ArrowLeft className="h-4 w-4" />
         Voltar ao lobby
       </Link>
+      <MatchCoinsPanel matchId={matchId} />
       <PrePartidaClient
         loadout={loadout}
         challengeStatus={
