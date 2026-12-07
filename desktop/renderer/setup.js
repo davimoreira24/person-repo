@@ -46,6 +46,15 @@ function render(status) {
     setStatus($("person-status"), "Não pareado.", "muted");
   }
 
+  const lobby = status.lobby;
+  if (lobby) {
+    const bots = lobby.bots ? ` + ${lobby.bots} bot${lobby.bots > 1 ? "s" : ""}` : "";
+    setStatus($("lobby-status"), `${lobby.humans} jogador${lobby.humans === 1 ? "" : "es"} na sala${bots}`, lobby.humans === 10 ? "ok" : "warn");
+  } else {
+    setStatus($("lobby-status"), "Fora de uma sala personalizada.", "muted");
+  }
+  $("create-from-lobby").disabled = !lobby || person.kind === "unpaired";
+
   if (lastReport) {
     const at = new Date(lastReport.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     setStatus($("last-report"), `${at} · ${lastReport.message}`, lastReport.ok ? "ok" : "bad");
@@ -73,6 +82,18 @@ $("pair-form").addEventListener("submit", async (event) => {
 });
 
 $("open-wallet").addEventListener("click", () => bridge.openWallet());
+$("create-from-lobby").addEventListener("click", async () => {
+  const button = $("create-from-lobby");
+  const error = $("lobby-error");
+  button.disabled = true;
+  error.hidden = true;
+  const result = await bridge.createFromLobby();
+  button.disabled = false;
+  if (!result.ok) {
+    error.textContent = result.error;
+    error.hidden = false;
+  }
+});
 $("open-person").addEventListener("click", () => bridge.openPerson());
 $("unpair").addEventListener("click", () => bridge.unpair());
 

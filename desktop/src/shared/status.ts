@@ -9,6 +9,8 @@ export type DesktopStatus = {
     | { kind: "ok"; personUrl: string; playerName: string; activeMatchId: number | null }
     | { kind: "error"; personUrl: string; error: string };
   lastReport: { at: string; ok: boolean; message: string } | null;
+  /** Sala personalizada aberta no cliente; null fora dela. */
+  lobby: { humans: number; bots: number } | null;
   version: string;
 };
 
@@ -21,4 +23,5 @@ export type DesktopBridge = {
   unpair(): Promise<void>;
   openPerson(): Promise<void>;
   openWallet(): Promise<void>;
+  createFromLobby(): Promise<PairResult>;
 };

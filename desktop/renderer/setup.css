@@ -125,6 +125,11 @@ h1 {
   background: var(--tint-mint);
 }
 
+.card.lobby button {
+  width: 100%;
+  margin-top: 10px;
+}
+
 h2 {
   margin: 0 0 6px;
   font-size: 11px;

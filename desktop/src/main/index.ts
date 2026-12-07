@@ -39,6 +39,7 @@ const status: DesktopStatus = {
   lol: { kind: "waiting" },
   person: { kind: "unpaired" },
   lastReport: null,
+  lobby: null,
   version: app.getVersion(),
 };
 
@@ -114,6 +115,33 @@ function openWallet() {
   openInMain(`/carteira/${session.token}`);
 }
 
+/** Lê a sala personalizada e abre o Person com os jogadores dela. */
+async function createFromLobby(): Promise<PairResult> {
+  if (!session) {
+    showStatusWindow();
+    return { ok: false, error: "Pareie o app com sua carteira primeiro." };
+  }
+  if (lcu.state.kind !== "connected") {
+    return { ok: false, error: "Abra o cliente do LoL primeiro." };
+  }
+  const lobby = await lcu.readCustomLobby();
+  if (!lobby) {
+    return { ok: false, error: "Você não está numa sala personalizada." };
+  }
+  if (lobby.members.length === 0) {
+    return { ok: false, error: "A sala só tem bots." };
+  }
+  const payload = Buffer.from(JSON.stringify(lobby.members)).toString("base64url");
+  statusWindow?.close();
+  openInMain(`/sala?m=${payload}`);
+  return { ok: true };
+}
+
+async function createFromLobbyWithNotice() {
+  const result = await createFromLobby();
+  if (!result.ok) notify("Não deu pra ler a sala", result.error, showStatusWindow);
+}
+
 function ensureMainWindow(): BrowserWindow {
   if (mainWindow && !mainWindow.isDestroyed()) return mainWindow;
 
@@ -131,6 +159,7 @@ function ensureMainWindow(): BrowserWindow {
   mainWindow.setMenu(
     Menu.buildFromTemplate([
       { label: "Minha carteira", click: openWallet },
+      { label: "Criar partida com a sala", click: () => void createFromLobbyWithNotice() },
       { label: "Início", click: () => openInMain("/") },
       { label: "Recarregar", accelerator: "F5", click: () => mainWindow?.webContents.reload() },
     ]),
@@ -166,8 +195,9 @@ function showStatusWindow() {
   }
   statusWindow = new BrowserWindow({
     width: 460,
-    height: 680,
-    resizable: false,
+    height: 760,
+    minWidth: 420,
+    minHeight: 480,
     backgroundColor: windowBackground(),
     icon: ICON,
     autoHideMenuBar: true,
@@ -201,6 +231,13 @@ function refreshTray() {
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: "Minha carteira", enabled: !!session, click: openWallet },
+      {
+        label: status.lobby
+          ? `Criar partida com a sala (${status.lobby.humans} na sala)`
+          : "Criar partida com a sala",
+        enabled: !!session && !!status.lobby,
+        click: () => void createFromLobbyWithNotice(),
+      },
       { label: "Abrir Person", click: () => openInMain("/") },
       { type: "separator" },
       { label: lolLine, enabled: false },
@@ -259,6 +296,7 @@ function registerIpc() {
   });
 
   ipcMain.handle("open-wallet", () => openWallet());
+  ipcMain.handle("create-from-lobby", () => createFromLobby());
 }
 
 function wireLcu() {
@@ -272,6 +310,11 @@ function wireLcu() {
       lastPuuid = puuid;
       void verifySession();
     }
+  });
+
+  lcu.on("lobby", (summary) => {
+    status.lobby = summary;
+    publishStatus();
   });
 
   lcu.on("endOfGame", async (block, account) => {
