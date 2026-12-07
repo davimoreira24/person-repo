@@ -35,6 +35,7 @@ import {
   parseRiotIdInput,
   type RiotPlayerSnapshot,
 } from "@/lib/riot/client";
+import { actionErrorMessage, runAction } from "@/lib/actions/run";
 
 const createPlayerSchema = z.object({
   name: z.string().min(2, "O nome precisa de pelo menos 2 caracteres"),
@@ -221,13 +222,7 @@ export async function createPlayerAction(
 
     return { ok: true };
   } catch (err) {
-    return {
-      ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Erro ao criar jogador. Tente de novo.",
-    };
+    return { ok: false, error: actionErrorMessage(err, "createPlayer") };
   }
 }
 
@@ -287,13 +282,7 @@ export async function linkPlayerRiotIdAction(
 
     return { ok: true };
   } catch (err) {
-    return {
-      ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Falha ao vincular Riot ID. Tente de novo.",
-    };
+    return { ok: false, error: actionErrorMessage(err, "linkPlayerRiotId") };
   }
 }
 
@@ -342,17 +331,15 @@ export async function refreshPlayerRiotStatsAction(
 
     return { ok: true };
   } catch (err) {
-    return {
-      ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Falha ao atualizar stats. Tente de novo.",
-    };
+    return { ok: false, error: actionErrorMessage(err, "refreshPlayerRiotStats") };
   }
 }
 
 export async function updatePlayerScoreAction(input: unknown) {
+  return runAction("updatePlayerScore", () => updatePlayerScore(input));
+}
+
+async function updatePlayerScore(input: unknown) {
   const parsed = updateScoreSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -420,6 +407,10 @@ async function buildShuffledTeams(
 }
 
 export async function createMatchAction(input: unknown) {
+  return runAction("createMatch", () => createMatch(input));
+}
+
+async function createMatch(input: unknown) {
   const parsed = createMatchInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -498,10 +489,10 @@ export async function createMatchAction(input: unknown) {
 
 /** Compat: alias para callers antigos que ainda chamam `createRandomMatchAction`. */
 export async function createRandomMatchAction(input: unknown) {
-  if (input && typeof input === "object") {
-    return createMatchAction({ ...(input as object), championsRandom: true });
-  }
-  return createMatchAction({ championsRandom: true });
+  const base = input && typeof input === "object" ? (input as object) : {};
+  return runAction("createRandomMatch", () =>
+    createMatch({ ...base, championsRandom: true }),
+  );
 }
 
 /**
@@ -510,6 +501,10 @@ export async function createRandomMatchAction(input: unknown) {
  * `championsRandom` continua opcional (regra independente).
  */
 export async function createDraftMatchAction(input: unknown) {
+  return runAction("createDraftMatch", () => createDraftMatch(input));
+}
+
+async function createDraftMatch(input: unknown) {
   const parsed = createDraftMatchInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -607,6 +602,10 @@ export async function createDraftMatchAction(input: unknown) {
 }
 
 export async function completeMatchAction(input: unknown) {
+  return runAction("completeMatch", () => completeMatch(input));
+}
+
+async function completeMatch(input: unknown) {
   const parsed = completeMatchSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -784,6 +783,10 @@ export async function completeMatchAction(input: unknown) {
 }
 
 export async function replayMatchAction(input: unknown) {
+  return runAction("replayMatch", () => replayMatch(input));
+}
+
+async function replayMatch(input: unknown) {
   const parsed = replayMatchInputSchema.safeParse(input);
 
   if (!parsed.success) {

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { submitVoteAction, finalizeVotingAction } from "@/app/actions/voting-actions";
+import { unwrapAction } from "@/lib/actions/result";
 import type { Player, VotingSession } from "@/lib/db/schema";
 import { Trophy, ThumbsDown, Users, CheckCircle2 } from "lucide-react";
 import { supabaseAnon } from "@/lib/supabase/client";
@@ -114,12 +115,14 @@ export function VotingInterface({
           localStorage.setItem(`voter-${session.id}`, voterToken);
         }
 
-        await submitVoteAction({
-          votingSessionId: session.id,
-          voterToken,
-          mvpPlayerId,
-          dudPlayerId,
-        });
+        await unwrapAction(
+          submitVoteAction({
+            votingSessionId: session.id,
+            voterToken,
+            mvpPlayerId,
+            dudPlayerId,
+          }),
+        );
 
         setHasVoted(true);
         router.refresh();
@@ -136,7 +139,7 @@ export function VotingInterface({
   const handleFinalize = () => {
     startTransition(async () => {
       try {
-        await finalizeVotingAction(session.id);
+        await unwrapAction(finalizeVotingAction(session.id));
         router.push(`/match/${matchId}`);
       } catch (error) {
         setErrorMessage(

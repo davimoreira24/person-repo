@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { resetSeasonAction } from "@/app/actions/season-actions";
+import { unwrapAction } from "@/lib/actions/result";
 import { buttonStyles } from "@/components/ui/button-styles";
 
 const labelClass =
@@ -19,7 +20,7 @@ export function ResetSeasonForm() {
     setDone(false);
     startTransition(async () => {
       try {
-        await resetSeasonAction(formData);
+        await unwrapAction(resetSeasonAction(formData));
         setDone(true);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Erro ao reiniciar.");

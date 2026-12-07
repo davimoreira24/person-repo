@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { motion } from "framer-motion";
 import { setChallengeAction } from "@/app/actions/challenge-actions";
+import { unwrapAction } from "@/lib/actions/result";
 import { Button } from "@/components/ui/button";
 import { TEAM_LOSS_PDL, TEAM_WIN_PDL } from "@/lib/match/challenge";
 import type { ChallengeByToken } from "@/lib/queries/challenge";
@@ -26,10 +27,12 @@ export function ChallengeClient({ token, challenge: initial }: ChallengeClientPr
     setSaved(false);
     startTransition(async () => {
       try {
-        const result = await setChallengeAction({
-          token,
-          active: next,
-        });
+        const result = await unwrapAction(
+          setChallengeAction({
+            token,
+            active: next,
+          }),
+        );
         setActive(result.challengeActive);
         setSaved(true);
         window.setTimeout(() => setSaved(false), 2000);

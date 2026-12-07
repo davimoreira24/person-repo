@@ -7,6 +7,7 @@ import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { applyMatchCompletionScores } from "@/lib/match/apply-match-scores";
 import { notifyMatchResultToDiscord } from "@/lib/discord/result-message";
+import { runAction } from "@/lib/actions/run";
 
 const createVotingSessionSchema = z.object({
   matchId: z.number(),
@@ -21,6 +22,10 @@ const submitVoteSchema = z.object({
 });
 
 export async function createVotingSessionAction(input: unknown) {
+  return runAction("createVotingSession", () => createVotingSession(input));
+}
+
+async function createVotingSession(input: unknown) {
   const parsed = createVotingSessionSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -51,6 +56,10 @@ export async function createVotingSessionAction(input: unknown) {
 }
 
 export async function submitVoteAction(input: unknown) {
+  return runAction("submitVote", () => submitVote(input));
+}
+
+async function submitVote(input: unknown) {
   const parsed = submitVoteSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -109,6 +118,10 @@ export async function submitVoteAction(input: unknown) {
 }
 
 export async function finalizeVotingAction(votingSessionId: string) {
+  return runAction("finalizeVoting", () => finalizeVoting(votingSessionId));
+}
+
+async function finalizeVoting(votingSessionId: string) {
   // Get session
   const [session] = await db
     .select()

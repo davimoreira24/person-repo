@@ -9,6 +9,7 @@ import {
   assignBravuraChampionsBySlotIndex,
   fetchChampionCatalog,
 } from "@/lib/lol/meraki-champions";
+import { runAction } from "@/lib/actions/run";
 
 const finalizeLoadoutSchema = z.object({
   matchId: z.number().int().positive(),
@@ -22,7 +23,11 @@ export type BravuraRevealRow = {
   championName: string;
 };
 
-export async function finalizePreMatchLoadoutAction(input: unknown): Promise<{
+export async function finalizePreMatchLoadoutAction(input: unknown) {
+  return runAction("finalizePreMatchLoadout", () => finalizePreMatchLoadout(input));
+}
+
+async function finalizePreMatchLoadout(input: unknown): Promise<{
   revealed: BravuraRevealRow[];
 }> {
   const parsed = finalizeLoadoutSchema.safeParse(input);

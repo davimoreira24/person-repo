@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { replayMatchAction } from "@/app/actions/player-actions";
+import { unwrapAction } from "@/lib/actions/result";
 import { GameCardRevealOverlay } from "@/components/game-card-reveal-overlay";
 import { readLobbyConditionsFromStorage } from "@/lib/lobby-conditions-storage";
 import { matchPrePartidaPath } from "@/lib/match/routes";
@@ -22,8 +23,10 @@ export function ReplayMatchButton({ matchId, disabled }: ReplayMatchButtonProps)
     matchId: number;
     payload: CardRevealPayload;
   } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleReplay = () => {
+    setErrorMessage(null);
     startTransition(async () => {
       try {
         const {
@@ -32,13 +35,15 @@ export function ReplayMatchButton({ matchId, disabled }: ReplayMatchButtonProps)
           cartasAtivas,
           championsRandom,
         } = readLobbyConditionsFromStorage();
-        const result = await replayMatchAction({
-          matchId,
-          balanceTeams,
-          improvedLanes,
-          cartasAtivas,
-          championsRandom,
-        });
+        const result = await unwrapAction(
+          replayMatchAction({
+            matchId,
+            balanceTeams,
+            improvedLanes,
+            cartasAtivas,
+            championsRandom,
+          }),
+        );
         if (result.cardReveal) {
           setPendingReveal({
             matchId: result.matchId,
@@ -48,7 +53,9 @@ export function ReplayMatchButton({ matchId, disabled }: ReplayMatchButtonProps)
         }
         router.push(matchPrePartidaPath(result.matchId));
       } catch (error) {
-        console.error(error);
+        setErrorMessage(
+          error instanceof Error ? error.message : "Não foi possível re-jogar.",
+        );
       }
     });
   };
@@ -63,6 +70,9 @@ export function ReplayMatchButton({ matchId, disabled }: ReplayMatchButtonProps)
       >
         {isPending ? "Sorteando..." : "Jogar novamente"}
       </Button>
+      {errorMessage ? (
+        <span className="text-xs font-bold text-pop-red">{errorMessage}</span>
+      ) : null}
       <AnimatePresence>
         {pendingReveal ? (
           <GameCardRevealOverlay
