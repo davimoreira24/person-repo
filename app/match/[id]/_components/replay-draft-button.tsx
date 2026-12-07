@@ -18,10 +18,13 @@ interface ReplayDraftButtonProps {
   players: Player[];
   disabled?: boolean;
   label?: string;
+  /** Jogadores com ticket de capitão (Person Coins), na ordem de compra. */
+  captainQueue?: number[];
 }
 
 export function ReplayDraftButton({
   players,
+  captainQueue = [],
   disabled,
   label = "Jogar novamente (re-draft)",
 }: ReplayDraftButtonProps) {
@@ -97,6 +100,7 @@ export function ReplayDraftButton({
           <DraftOverlay
             key="replay-draft-overlay"
             players={players}
+            captainQueue={captainQueue}
             onCancel={() => {
               if (isPending) return;
               setDraftOpen(false);
