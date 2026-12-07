@@ -29,6 +29,7 @@ import {
 import { isRandomOnlyLobbyPeriod } from "@/lib/random-only-lobby-window";
 import { applyMatchCompletionScores } from "@/lib/match/apply-match-scores";
 import { notifyMatchTeamsToDiscord } from "@/lib/discord/teams-message";
+import { applyLaneTickets, consumeLaneTickets } from "@/lib/coins/lane";
 import { notifyMatchResultToDiscord } from "@/lib/discord/result-message";
 import {
   fetchRiotPlayerSnapshot,
@@ -438,11 +439,14 @@ async function createMatch(input: unknown) {
   const balanceTeams = parsed.data.balanceTeams === true;
   const improvedLanes = parsed.data.improvedLanes === true;
   const cartasAtivas = parsed.data.cartasAtivas === true;
-  const { teamOneShuffled, teamTwoShuffled } = await buildShuffledTeams(
+  const built = await buildShuffledTeams(
     parsed.data.playerIds,
     balanceTeams,
     improvedLanes,
   );
+  const lanePlan = await applyLaneTickets(built.teamOneShuffled, built.teamTwoShuffled);
+  const teamOneShuffled = lanePlan.teamOne;
+  const teamTwoShuffled = lanePlan.teamTwo;
 
   let selectedGameCardId: number | null = null;
   let cardReveal: CardRevealPayload | null = null;
@@ -481,6 +485,7 @@ async function createMatch(input: unknown) {
   }));
 
   await db.insert(matchPlayers).values(entries);
+  await consumeLaneTickets(lanePlan.ticketIds, match.id);
 
   await notifyMatchTeamsToDiscord(match.id);
 
@@ -605,6 +610,9 @@ async function insertFixedTeamsMatch({
     teamOneOrdered = shuffle([...teamOneIds]);
     teamTwoOrdered = shuffle([...teamTwoIds]);
   }
+  const lanePlan = await applyLaneTickets(teamOneOrdered, teamTwoOrdered);
+  teamOneOrdered = lanePlan.teamOne;
+  teamTwoOrdered = lanePlan.teamTwo;
 
   let selectedGameCardId: number | null = null;
   let cardReveal: CardRevealPayload | null = null;
@@ -648,6 +656,7 @@ async function insertFixedTeamsMatch({
       await consumeCaptainTickets(tx, match.id, captainIds);
     }
   });
+  await consumeLaneTickets(lanePlan.ticketIds, match.id);
 
   await notifyMatchTeamsToDiscord(match.id);
 
@@ -960,6 +969,9 @@ async function replayMatch(input: unknown) {
     teamOneOrdered = built.teamOneShuffled;
     teamTwoOrdered = built.teamTwoShuffled;
   }
+  const lanePlan = await applyLaneTickets(teamOneOrdered, teamTwoOrdered);
+  teamOneOrdered = lanePlan.teamOne;
+  teamTwoOrdered = lanePlan.teamTwo;
 
   let selectedGameCardId: number | null = null;
   let cardReveal: CardRevealPayload | null = null;
@@ -998,6 +1010,7 @@ async function replayMatch(input: unknown) {
   }));
 
   await db.insert(matchPlayers).values(entries);
+  await consumeLaneTickets(lanePlan.ticketIds, newMatch.id);
 
   await notifyMatchTeamsToDiscord(newMatch.id);
 

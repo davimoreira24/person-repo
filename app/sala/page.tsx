@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getPlayers } from "@/lib/queries/players";
 import { decodeLobbyParam, matchLobbyMembers } from "@/lib/queries/lobby";
+import { getCaptainTicketQueue } from "@/lib/queries/wallet";
 import { ErrorScreen } from "@/components/error-screen";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { LobbyMatchClient } from "./_components/lobby-match-client";
@@ -27,9 +28,10 @@ export default async function SalaPage({
     );
   }
 
-  const [{ slots, overflow }, allPlayers] = await Promise.all([
+  const [{ slots, overflow }, allPlayers, captainQueue] = await Promise.all([
     matchLobbyMembers(members),
     getPlayers(),
+    getCaptainTicketQueue(),
   ]);
 
   return (
@@ -45,7 +47,12 @@ export default async function SalaPage({
           lobby valem aqui também.
         </p>
       </header>
-      <LobbyMatchClient initialSlots={slots} overflow={overflow} players={allPlayers} />
+      <LobbyMatchClient
+        initialSlots={slots}
+        overflow={overflow}
+        players={allPlayers}
+        captainQueue={captainQueue}
+      />
     </section>
   );
 }

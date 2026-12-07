@@ -23,9 +23,16 @@ interface LobbyMatchClientProps {
   initialSlots: LobbySlot[];
   overflow: number;
   players: Player[];
+  /** Jogadores com ticket de capitão (Person Coins), na ordem de compra. */
+  captainQueue: number[];
 }
 
-export function LobbyMatchClient({ initialSlots, overflow, players }: LobbyMatchClientProps) {
+export function LobbyMatchClient({
+  initialSlots,
+  overflow,
+  players,
+  captainQueue,
+}: LobbyMatchClientProps) {
   const router = useRouter();
   const [slots, setSlots] = useState(initialSlots);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -169,6 +176,7 @@ export function LobbyMatchClient({ initialSlots, overflow, players }: LobbyMatch
           </Button>
           <ReplayDraftButton
             players={chosenIds.map((id) => playerById.get(id)!).filter(Boolean)}
+            captainQueue={captainQueue}
             disabled={!ready || isPending}
             label="Fazer draft"
           />

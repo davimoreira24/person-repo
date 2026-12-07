@@ -11,11 +11,16 @@ export const BET_MIN = 10;
 export const BET_MAX = 200;
 
 export const PRICE_BAN = 400;
-export const PRICE_CAPTAIN = 300;
+export const PRICE_CAPTAIN = 800;
+export const CAPTAIN_COOLDOWN_DAYS = 7;
 export const PRICE_TITLE = 250;
 export const PRICE_PDL_CONVERSION = 500;
 export const PDL_CONVERSION_AMOUNT = 5;
 export const PDL_CONVERSION_COOLDOWN_DAYS = 7;
+export const PRICE_LANE = 1500;
+export const PRICE_PDL_INSURANCE = 2000;
+
+export const LANE_NAMES = ["Topo", "Selva", "Meio", "Atirador", "Suporte"] as const;
 
 export const TITLE_MAX_LENGTH = 24;
 
@@ -31,5 +36,7 @@ export const COIN_REASON_LABELS: Record<string, string> = {
   buy_captain: "Compra: capitão",
   buy_title: "Compra: título",
   buy_pdl: "Compra: PDL",
+  buy_lane: "Compra: escolher a lane",
+  buy_insurance: "Compra: seguro de PDL",
   season_reset: "Nova season",
 };

@@ -19,6 +19,7 @@ import { MatchCoinsPanel } from "@/components/match-coins-panel";
 import { Mic } from "lucide-react";
 import { getWeeklyClownPlayerId } from "@/lib/queries/weekly-clown";
 import { getMatchGameReports } from "@/lib/queries/game-reports";
+import { getCaptainTicketQueue } from "@/lib/queries/wallet";
 
 interface MatchPageProps {
   params: { id: string };
@@ -78,10 +79,11 @@ export default async function MatchPage({ params }: MatchPageProps) {
     matchForView,
   );
 
-  const [allPlayers, clownPlayerId, gameReports] = await Promise.all([
+  const [allPlayers, clownPlayerId, gameReports, captainQueue] = await Promise.all([
     getPlayers(),
     getWeeklyClownPlayerId(),
     match.winnerTeam ? Promise.resolve([]) : getMatchGameReports(matchId),
+    getCaptainTicketQueue(),
   ]);
 
   const matchPlayerIds = new Set<number>([
@@ -214,7 +216,7 @@ export default async function MatchPage({ params }: MatchPageProps) {
             />
             <div className="mt-2 flex flex-wrap items-center gap-3">
               {matchForView.gameMode === "draft" ? (
-                <ReplayDraftButton players={draftReplayPlayers} />
+                <ReplayDraftButton players={draftReplayPlayers} captainQueue={captainQueue} />
               ) : (
                 <ReplayMatchButton matchId={matchForView.id} />
               )}

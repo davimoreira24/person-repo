@@ -1,5 +1,5 @@
-import { eq, inArray, sql } from "drizzle-orm";
-import { players } from "@/lib/db/schema";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { pdlInsurances, players } from "@/lib/db/schema";
 import type { DbTx } from "@/lib/db/tx";
 import { BRAVURA_WIN_BONUS } from "@/lib/match/bravura";
 import { teamPdlDelta } from "@/lib/match/challenge";
@@ -13,6 +13,21 @@ export type MatchPlayerScoreRow = {
   challengeActive: boolean;
 };
 
+/** Gasta um seguro de cada perdedor que tiver; devolve quem estava segurado. */
+async function claimPdlInsurances(
+  tx: DbTx,
+  matchId: number,
+  loserIds: number[],
+): Promise<Set<number>> {
+  if (loserIds.length === 0) return new Set();
+  const claimed = await tx
+    .update(pdlInsurances)
+    .set({ usedMatchId: matchId })
+    .where(and(isNull(pdlInsurances.usedMatchId), inArray(pdlInsurances.playerId, loserIds)))
+    .returning({ playerId: pdlInsurances.playerId });
+  return new Set(claimed.map((r) => r.playerId));
+}
+
 export async function applyMatchCompletionScores(
   tx: DbTx,
   input: {
@@ -24,9 +39,17 @@ export async function applyMatchCompletionScores(
   },
 ): Promise<void> {
   const { matchId, winnerTeam, mvpPlayerId, dudPlayerId, rows } = input;
+  const insured = await claimPdlInsurances(
+    tx,
+    matchId,
+    rows
+      .filter((row) => row.team !== winnerTeam && !row.challengeActive)
+      .map((row) => row.playerId),
+  );
   for (const row of rows) {
     const isWinner = row.team === winnerTeam;
-    const delta = teamPdlDelta(isWinner, row.challengeActive);
+    const fullDelta = teamPdlDelta(isWinner, row.challengeActive);
+    const delta = insured.has(row.playerId) ? Math.ceil(fullDelta / 2) : fullDelta;
     if (delta === 0) continue;
 
     await tx
