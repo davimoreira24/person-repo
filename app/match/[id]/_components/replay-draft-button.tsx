@@ -17,9 +17,14 @@ interface ReplayDraftButtonProps {
   /** Os 10 jogadores da partida original — manterão a composição da lobby. */
   players: Player[];
   disabled?: boolean;
+  label?: string;
 }
 
-export function ReplayDraftButton({ players, disabled }: ReplayDraftButtonProps) {
+export function ReplayDraftButton({
+  players,
+  disabled,
+  label = "Jogar novamente (re-draft)",
+}: ReplayDraftButtonProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [draftOpen, setDraftOpen] = useState(false);
@@ -80,7 +85,7 @@ export function ReplayDraftButton({ players, disabled }: ReplayDraftButtonProps)
             : "Faltam jogadores na partida original."
         }
       >
-        {isPending ? "Iniciando..." : "Jogar novamente (re-draft)"}
+        {isPending ? "Iniciando..." : label}
       </Button>
 
       {errorMessage ? (

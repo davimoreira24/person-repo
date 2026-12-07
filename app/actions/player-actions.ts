@@ -536,10 +536,64 @@ async function createDraftMatch(input: unknown) {
     throw new Error("Capitão 2 precisa estar no time 2.");
   }
 
-  const improvedLanes = parsed.data.improvedLanes === true;
-  const cartasAtivas = parsed.data.cartasAtivas === true;
-  const championsRandom = parsed.data.championsRandom === true;
+  const created = await insertFixedTeamsMatch({
+    teamOneIds,
+    teamTwoIds,
+    improvedLanes: parsed.data.improvedLanes === true,
+    cartasAtivas: parsed.data.cartasAtivas === true,
+    championsRandom: parsed.data.championsRandom === true,
+    captainIds: [captainOneId, captainTwoId],
+  });
 
+  return { ...created, captainOneId, captainTwoId };
+}
+
+const createFixedTeamsInputSchema = z.object({
+  teamOneIds: teamFiveSchema,
+  teamTwoIds: teamFiveSchema,
+  improvedLanes: z.boolean().optional(),
+  cartasAtivas: z.boolean().optional(),
+  championsRandom: z.boolean().optional(),
+});
+
+/** Times já definidos (ex.: lados da sala do LoL); só as lanes são sorteadas. */
+export async function createFixedTeamsMatchAction(input: unknown) {
+  return runAction("createFixedTeamsMatch", async () => {
+    const parsed = createFixedTeamsInputSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new Error(parsed.error.issues[0]?.message ?? "Times inválidos");
+    }
+    const { teamOneIds, teamTwoIds } = parsed.data;
+    if (new Set([...teamOneIds, ...teamTwoIds]).size !== 10) {
+      throw new Error("Os 10 jogadores precisam ser distintos entre os dois times.");
+    }
+    return insertFixedTeamsMatch({
+      teamOneIds,
+      teamTwoIds,
+      improvedLanes: parsed.data.improvedLanes === true,
+      cartasAtivas: parsed.data.cartasAtivas === true,
+      championsRandom: parsed.data.championsRandom === true,
+      captainIds: [],
+    });
+  });
+}
+
+async function insertFixedTeamsMatch({
+  teamOneIds,
+  teamTwoIds,
+  improvedLanes,
+  cartasAtivas,
+  championsRandom,
+  captainIds,
+}: {
+  teamOneIds: number[];
+  teamTwoIds: number[];
+  improvedLanes: boolean;
+  cartasAtivas: boolean;
+  championsRandom: boolean;
+  captainIds: number[];
+}) {
+  const allIds = [...teamOneIds, ...teamTwoIds];
   let teamOneOrdered: number[];
   let teamTwoOrdered: number[];
 
@@ -590,7 +644,9 @@ async function createDraftMatch(input: unknown) {
 
   await db.transaction(async (tx) => {
     await tx.insert(matchPlayers).values(entries);
-    await consumeCaptainTickets(tx, match.id, [captainOneId, captainTwoId]);
+    if (captainIds.length > 0) {
+      await consumeCaptainTickets(tx, match.id, captainIds);
+    }
   });
 
   await notifyMatchTeamsToDiscord(match.id);
@@ -605,8 +661,6 @@ async function createDraftMatch(input: unknown) {
     matchId: match.id,
     teamOne: teamOneOrdered,
     teamTwo: teamTwoOrdered,
-    captainOneId,
-    captainTwoId,
     cardReveal,
   };
 }
