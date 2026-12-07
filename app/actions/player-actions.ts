@@ -123,6 +123,16 @@ const completeMatchSchema = z.object({
 
 const replayMatchInputSchema = z.object({
   matchId: z.number().int().positive(),
+  /** Troca quem saiu por quem entrou; no draft, quem entra herda o time de quem saiu. */
+  substitutions: z
+    .array(
+      z.object({
+        outPlayerId: z.number().int().positive(),
+        inPlayerId: z.number().int().positive(),
+      }),
+    )
+    .max(10)
+    .optional(),
   balanceTeams: z.boolean().optional(),
   improvedLanes: z.boolean().optional(),
   cartasAtivas: z.boolean().optional(),
@@ -782,6 +792,36 @@ async function completeMatch(input: unknown) {
   };
 }
 
+async function applySubstitutions(
+  rows: { playerId: number; team: number }[],
+  substitutions: { outPlayerId: number; inPlayerId: number }[],
+) {
+  const inMatch = new Set(rows.map((r) => r.playerId));
+  const outs = new Set(substitutions.map((s) => s.outPlayerId));
+  const ins = new Set(substitutions.map((s) => s.inPlayerId));
+
+  if (outs.size !== substitutions.length || ins.size !== substitutions.length) {
+    throw new Error("Cada jogador só pode aparecer em uma troca.");
+  }
+  if (substitutions.some((s) => !inMatch.has(s.outPlayerId))) {
+    throw new Error("Quem sai precisa estar na partida anterior.");
+  }
+  if (substitutions.some((s) => inMatch.has(s.inPlayerId))) {
+    throw new Error("Quem entra já está na partida.");
+  }
+
+  const found = await db
+    .select({ id: players.id })
+    .from(players)
+    .where(inArray(players.id, [...ins]));
+  if (found.length !== ins.size) {
+    throw new Error("Algum jogador que entra não existe mais.");
+  }
+
+  const replacement = new Map(substitutions.map((s) => [s.outPlayerId, s.inPlayerId]));
+  return rows.map((r) => ({ ...r, playerId: replacement.get(r.playerId) ?? r.playerId }));
+}
+
 export async function replayMatchAction(input: unknown) {
   return runAction("replayMatch", () => replayMatch(input));
 }
@@ -814,7 +854,7 @@ async function replayMatch(input: unknown) {
   const sourceGameMode = existingRows[0]!.gameMode;
   const isDraftSource = sourceGameMode === MATCH_GAME_DRAFT;
 
-  const playerRows = await db
+  let playerRows = await db
     .select({ playerId: matchPlayers.playerId, team: matchPlayers.team })
     .from(matchPlayers)
     .where(eq(matchPlayers.matchId, matchId))
@@ -822,6 +862,11 @@ async function replayMatch(input: unknown) {
 
   if (playerRows.length !== 10) {
     throw new Error("Partida anterior não possui 10 jogadores cadastrados.");
+  }
+
+  const substitutions = parsed.data.substitutions ?? [];
+  if (substitutions.length > 0) {
+    playerRows = await applySubstitutions(playerRows, substitutions);
   }
 
   const playerIds = playerRows.map((row) => row.playerId);

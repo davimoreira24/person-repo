@@ -168,8 +168,7 @@ export function CampeoesAnalyticsClient({
                 </h3>
                 {selected.board.length === 0 ? (
                   <p className="rounded-xl border-2 border-dashed border-line/40 px-4 py-6 text-center text-sm font-medium text-muted">
-                    Ninguém jogou este campeão em partidas modo aleatório
-                    encerradas ainda.
+                    Ninguém jogou este campeão em partidas encerradas ainda.
                   </p>
                 ) : (
                   <ol className="flex flex-col gap-2">

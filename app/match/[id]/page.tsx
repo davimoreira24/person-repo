@@ -12,6 +12,7 @@ import { TeamDisplay } from "./_components/team-display";
 import { CompleteMatchDialog } from "./_components/complete-match-dialog";
 import { ReplayMatchButton } from "./_components/replay-match-button";
 import { ReplayDraftButton } from "./_components/replay-draft-button";
+import { SwapPlayersButton } from "./_components/swap-players-button";
 import { ChallengeRevealSection } from "./_components/challenge-reveal-section";
 import { RankingSection } from "./_components/ranking-section";
 import { MatchCoinsPanel } from "@/components/match-coins-panel";
@@ -217,6 +218,18 @@ export default async function MatchPage({ params }: MatchPageProps) {
               ) : (
                 <ReplayMatchButton matchId={matchForView.id} />
               )}
+              <SwapPlayersButton
+                matchId={matchForView.id}
+                isDraft={matchForView.gameMode === "draft"}
+                teams={{
+                  1: matchForView.teams[1].map((p) => ({ id: p.playerId, name: p.name })),
+                  2: matchForView.teams[2].map((p) => ({ id: p.playerId, name: p.name })),
+                }}
+                bench={allPlayers
+                  .filter((p) => !matchPlayerIds.has(p.id))
+                  .map((p) => ({ id: p.id, name: p.name }))
+                  .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"))}
+              />
               <Link
                 href={
                   matchForView.gameMode === "draft"

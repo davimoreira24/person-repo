@@ -1,21 +1,34 @@
 /** Fuso da Person (Brasília). */
 export const SEASON_TIME_ZONE = "America/Sao_Paulo";
 
-/** 28/05/2026 23:59:59,999 — fim da Person (Brasília, UTC−3). */
-export const SEASON_END_MS = Date.parse("2026-06-30T23:59:59.999-03:00");
+const DAY_MS = 86_400_000;
+
+function christmasMs(year: number): number {
+  return Date.parse(`${year}-12-25T00:00:00-03:00`);
+}
+
+/** Natal deste ano; depois do dia 25 passa pro do ano seguinte. */
+export function getCountdownTargetMs(nowMs: number = Date.now()): number {
+  const year = Number(
+    new Intl.DateTimeFormat("en-US", { timeZone: SEASON_TIME_ZONE, year: "numeric" }).format(nowMs),
+  );
+  const thisYear = christmasMs(year);
+  return nowMs < thisYear + DAY_MS ? thisYear : christmasMs(year + 1);
+}
 
 export type SeasonCountdownParts = {
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
+  /** true durante o dia 25. */
   ended: boolean;
 };
 
 export function getSeasonCountdownParts(
   nowMs: number = Date.now(),
 ): SeasonCountdownParts {
-  const remainingMs = SEASON_END_MS - nowMs;
+  const remainingMs = getCountdownTargetMs(nowMs) - nowMs;
   if (remainingMs <= 0) {
     return { days: 0, hours: 0, minutes: 0, seconds: 0, ended: true };
   }
@@ -30,5 +43,6 @@ export function getSeasonCountdownParts(
   };
 }
 
-export const SEASON_END_LABEL =
-  "30 de junho de 2026, 23h59 (Horário de Brasília)";
+export const COUNTDOWN_TITLE = "Natal";
+export const COUNTDOWN_ENDED_TEXT = "Feliz Natal! Hoje o lobby é por conta do Papai Noel.";
+export const SEASON_END_LABEL = "25 de dezembro, 0h (Horário de Brasília)";
