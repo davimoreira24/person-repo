@@ -9,13 +9,18 @@ import {
   buildChallengeDiscordMessageForMatch,
   getChallengeStatus,
 } from "@/lib/queries/challenge";
+import { runAction } from "@/lib/actions/run";
 
 const setChallengeSchema = z.object({
   token: z.string().uuid(),
   active: z.boolean(),
 });
 
-export async function setChallengeAction(input: unknown): Promise<{
+export async function setChallengeAction(input: unknown) {
+  return runAction("setChallenge", () => setChallenge(input));
+}
+
+async function setChallenge(input: unknown): Promise<{
   challengeActive: boolean;
 }> {
   const parsed = setChallengeSchema.safeParse(input);
@@ -57,7 +62,7 @@ export async function setChallengeAction(input: unknown): Promise<{
 }
 
 export async function getChallengeStatusAction(matchId: number) {
-  return getChallengeStatus(matchId);
+  return runAction("getChallengeStatus", () => getChallengeStatus(matchId));
 }
 
 const discordMessageSchema = z.object({
@@ -65,7 +70,13 @@ const discordMessageSchema = z.object({
   origin: z.string().min(1),
 });
 
-export async function buildDiscordChallengeMessageAction(
+export async function buildDiscordChallengeMessageAction(input: unknown) {
+  return runAction("buildDiscordChallengeMessage", () =>
+    buildDiscordChallengeMessage(input),
+  );
+}
+
+async function buildDiscordChallengeMessage(
   input: unknown,
 ): Promise<{ message: string }> {
   const parsed = discordMessageSchema.safeParse(input);

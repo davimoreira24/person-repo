@@ -45,14 +45,15 @@ export default async function CampeoesAnalyticsPage() {
           Lobby
         </Link>
         <div className="flex flex-col gap-2">
-          <span className="pop-eyebrow">Analytics · modo aleatório</span>
+          <span className="pop-eyebrow">Analytics · campeões</span>
           <h1 className="font-display text-5xl font-extrabold tracking-tight text-ink sm:text-6xl">
             Campeões
           </h1>
           <p className="max-w-2xl font-medium text-muted">
-            Catálogo do snapshot Meraki (rotas oficiais). Toque em um campeão
-            para ver o ranking de jogadores por win rate com ele — apenas
-            partidas modo aleatório encerradas contam.
+            Toque em um campeão para ver o ranking de jogadores por win rate
+            com ele. Contam todas as partidas encerradas em que o campeão de
+            cada um ficou registrado: campeões aleatórios, Bravura, replay
+            importado ou resultado enviado pelo app desktop.
           </p>
         </div>
       </header>

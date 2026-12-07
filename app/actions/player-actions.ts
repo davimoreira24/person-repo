@@ -35,6 +35,7 @@ import {
   parseRiotIdInput,
   type RiotPlayerSnapshot,
 } from "@/lib/riot/client";
+import { actionErrorMessage, runAction } from "@/lib/actions/run";
 
 const createPlayerSchema = z.object({
   name: z.string().min(2, "O nome precisa de pelo menos 2 caracteres"),
@@ -122,6 +123,16 @@ const completeMatchSchema = z.object({
 
 const replayMatchInputSchema = z.object({
   matchId: z.number().int().positive(),
+  /** Troca quem saiu por quem entrou; no draft, quem entra herda o time de quem saiu. */
+  substitutions: z
+    .array(
+      z.object({
+        outPlayerId: z.number().int().positive(),
+        inPlayerId: z.number().int().positive(),
+      }),
+    )
+    .max(10)
+    .optional(),
   balanceTeams: z.boolean().optional(),
   improvedLanes: z.boolean().optional(),
   cartasAtivas: z.boolean().optional(),
@@ -221,13 +232,7 @@ export async function createPlayerAction(
 
     return { ok: true };
   } catch (err) {
-    return {
-      ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Erro ao criar jogador. Tente de novo.",
-    };
+    return { ok: false, error: actionErrorMessage(err, "createPlayer") };
   }
 }
 
@@ -287,13 +292,7 @@ export async function linkPlayerRiotIdAction(
 
     return { ok: true };
   } catch (err) {
-    return {
-      ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Falha ao vincular Riot ID. Tente de novo.",
-    };
+    return { ok: false, error: actionErrorMessage(err, "linkPlayerRiotId") };
   }
 }
 
@@ -342,17 +341,15 @@ export async function refreshPlayerRiotStatsAction(
 
     return { ok: true };
   } catch (err) {
-    return {
-      ok: false,
-      error:
-        err instanceof Error
-          ? err.message
-          : "Falha ao atualizar stats. Tente de novo.",
-    };
+    return { ok: false, error: actionErrorMessage(err, "refreshPlayerRiotStats") };
   }
 }
 
 export async function updatePlayerScoreAction(input: unknown) {
+  return runAction("updatePlayerScore", () => updatePlayerScore(input));
+}
+
+async function updatePlayerScore(input: unknown) {
   const parsed = updateScoreSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -420,6 +417,10 @@ async function buildShuffledTeams(
 }
 
 export async function createMatchAction(input: unknown) {
+  return runAction("createMatch", () => createMatch(input));
+}
+
+async function createMatch(input: unknown) {
   const parsed = createMatchInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -498,10 +499,10 @@ export async function createMatchAction(input: unknown) {
 
 /** Compat: alias para callers antigos que ainda chamam `createRandomMatchAction`. */
 export async function createRandomMatchAction(input: unknown) {
-  if (input && typeof input === "object") {
-    return createMatchAction({ ...(input as object), championsRandom: true });
-  }
-  return createMatchAction({ championsRandom: true });
+  const base = input && typeof input === "object" ? (input as object) : {};
+  return runAction("createRandomMatch", () =>
+    createMatch({ ...base, championsRandom: true }),
+  );
 }
 
 /**
@@ -510,6 +511,10 @@ export async function createRandomMatchAction(input: unknown) {
  * `championsRandom` continua opcional (regra independente).
  */
 export async function createDraftMatchAction(input: unknown) {
+  return runAction("createDraftMatch", () => createDraftMatch(input));
+}
+
+async function createDraftMatch(input: unknown) {
   const parsed = createDraftMatchInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -531,10 +536,64 @@ export async function createDraftMatchAction(input: unknown) {
     throw new Error("Capitão 2 precisa estar no time 2.");
   }
 
-  const improvedLanes = parsed.data.improvedLanes === true;
-  const cartasAtivas = parsed.data.cartasAtivas === true;
-  const championsRandom = parsed.data.championsRandom === true;
+  const created = await insertFixedTeamsMatch({
+    teamOneIds,
+    teamTwoIds,
+    improvedLanes: parsed.data.improvedLanes === true,
+    cartasAtivas: parsed.data.cartasAtivas === true,
+    championsRandom: parsed.data.championsRandom === true,
+    captainIds: [captainOneId, captainTwoId],
+  });
 
+  return { ...created, captainOneId, captainTwoId };
+}
+
+const createFixedTeamsInputSchema = z.object({
+  teamOneIds: teamFiveSchema,
+  teamTwoIds: teamFiveSchema,
+  improvedLanes: z.boolean().optional(),
+  cartasAtivas: z.boolean().optional(),
+  championsRandom: z.boolean().optional(),
+});
+
+/** Times já definidos (ex.: lados da sala do LoL); só as lanes são sorteadas. */
+export async function createFixedTeamsMatchAction(input: unknown) {
+  return runAction("createFixedTeamsMatch", async () => {
+    const parsed = createFixedTeamsInputSchema.safeParse(input);
+    if (!parsed.success) {
+      throw new Error(parsed.error.issues[0]?.message ?? "Times inválidos");
+    }
+    const { teamOneIds, teamTwoIds } = parsed.data;
+    if (new Set([...teamOneIds, ...teamTwoIds]).size !== 10) {
+      throw new Error("Os 10 jogadores precisam ser distintos entre os dois times.");
+    }
+    return insertFixedTeamsMatch({
+      teamOneIds,
+      teamTwoIds,
+      improvedLanes: parsed.data.improvedLanes === true,
+      cartasAtivas: parsed.data.cartasAtivas === true,
+      championsRandom: parsed.data.championsRandom === true,
+      captainIds: [],
+    });
+  });
+}
+
+async function insertFixedTeamsMatch({
+  teamOneIds,
+  teamTwoIds,
+  improvedLanes,
+  cartasAtivas,
+  championsRandom,
+  captainIds,
+}: {
+  teamOneIds: number[];
+  teamTwoIds: number[];
+  improvedLanes: boolean;
+  cartasAtivas: boolean;
+  championsRandom: boolean;
+  captainIds: number[];
+}) {
+  const allIds = [...teamOneIds, ...teamTwoIds];
   let teamOneOrdered: number[];
   let teamTwoOrdered: number[];
 
@@ -585,7 +644,9 @@ export async function createDraftMatchAction(input: unknown) {
 
   await db.transaction(async (tx) => {
     await tx.insert(matchPlayers).values(entries);
-    await consumeCaptainTickets(tx, match.id, [captainOneId, captainTwoId]);
+    if (captainIds.length > 0) {
+      await consumeCaptainTickets(tx, match.id, captainIds);
+    }
   });
 
   await notifyMatchTeamsToDiscord(match.id);
@@ -600,13 +661,15 @@ export async function createDraftMatchAction(input: unknown) {
     matchId: match.id,
     teamOne: teamOneOrdered,
     teamTwo: teamTwoOrdered,
-    captainOneId,
-    captainTwoId,
     cardReveal,
   };
 }
 
 export async function completeMatchAction(input: unknown) {
+  return runAction("completeMatch", () => completeMatch(input));
+}
+
+async function completeMatch(input: unknown) {
   const parsed = completeMatchSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -783,7 +846,41 @@ export async function completeMatchAction(input: unknown) {
   };
 }
 
+async function applySubstitutions(
+  rows: { playerId: number; team: number }[],
+  substitutions: { outPlayerId: number; inPlayerId: number }[],
+) {
+  const inMatch = new Set(rows.map((r) => r.playerId));
+  const outs = new Set(substitutions.map((s) => s.outPlayerId));
+  const ins = new Set(substitutions.map((s) => s.inPlayerId));
+
+  if (outs.size !== substitutions.length || ins.size !== substitutions.length) {
+    throw new Error("Cada jogador só pode aparecer em uma troca.");
+  }
+  if (substitutions.some((s) => !inMatch.has(s.outPlayerId))) {
+    throw new Error("Quem sai precisa estar na partida anterior.");
+  }
+  if (substitutions.some((s) => inMatch.has(s.inPlayerId))) {
+    throw new Error("Quem entra já está na partida.");
+  }
+
+  const found = await db
+    .select({ id: players.id })
+    .from(players)
+    .where(inArray(players.id, [...ins]));
+  if (found.length !== ins.size) {
+    throw new Error("Algum jogador que entra não existe mais.");
+  }
+
+  const replacement = new Map(substitutions.map((s) => [s.outPlayerId, s.inPlayerId]));
+  return rows.map((r) => ({ ...r, playerId: replacement.get(r.playerId) ?? r.playerId }));
+}
+
 export async function replayMatchAction(input: unknown) {
+  return runAction("replayMatch", () => replayMatch(input));
+}
+
+async function replayMatch(input: unknown) {
   const parsed = replayMatchInputSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -811,7 +908,7 @@ export async function replayMatchAction(input: unknown) {
   const sourceGameMode = existingRows[0]!.gameMode;
   const isDraftSource = sourceGameMode === MATCH_GAME_DRAFT;
 
-  const playerRows = await db
+  let playerRows = await db
     .select({ playerId: matchPlayers.playerId, team: matchPlayers.team })
     .from(matchPlayers)
     .where(eq(matchPlayers.matchId, matchId))
@@ -819,6 +916,11 @@ export async function replayMatchAction(input: unknown) {
 
   if (playerRows.length !== 10) {
     throw new Error("Partida anterior não possui 10 jogadores cadastrados.");
+  }
+
+  const substitutions = parsed.data.substitutions ?? [];
+  if (substitutions.length > 0) {
+    playerRows = await applySubstitutions(playerRows, substitutions);
   }
 
   const playerIds = playerRows.map((row) => row.playerId);

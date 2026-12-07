@@ -31,11 +31,12 @@ import {
 } from "@/lib/queries/wallet";
 import { fetchChampionCatalog } from "@/lib/lol/meraki-champions";
 import { DISCORD_COLORS, matchUrl, postDiscordWebhook } from "@/lib/discord/webhook";
+import { actionErrorMessage } from "@/lib/actions/run";
 
 export type CoinActionResult = { ok: true } | { ok: false; error: string };
 
 function fail(e: unknown): CoinActionResult {
-  return { ok: false, error: e instanceof Error ? e.message : "Erro inesperado." };
+  return { ok: false, error: actionErrorMessage(e, "coins") };
 }
 
 function revalidateWallet(token: string, playerId: number, matchId?: number) {

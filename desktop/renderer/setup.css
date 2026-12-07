@@ -125,6 +125,11 @@ h1 {
   background: var(--tint-mint);
 }
 
+.card.lobby button {
+  width: 100%;
+  margin-top: 10px;
+}
+
 h2 {
   margin: 0 0 6px;
   font-size: 11px;
@@ -225,12 +230,25 @@ button:disabled {
 
 #paired-actions {
   display: flex;
+  flex-direction: column;
   gap: 10px;
   margin-top: 12px;
 }
 
-#paired-actions button {
+#paired-actions .row {
+  display: flex;
+  gap: 10px;
+}
+
+#paired-actions .row button {
   flex: 1;
+}
+
+button.wallet {
+  background: var(--yellow);
+  color: #151414;
+  font-size: 15px;
+  padding: 13px 14px;
 }
 
 .hint {

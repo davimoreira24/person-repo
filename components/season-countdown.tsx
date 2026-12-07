@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, Sparkles } from "lucide-react";
+import { Gift, Sparkles } from "lucide-react";
 import {
+  COUNTDOWN_ENDED_TEXT,
+  COUNTDOWN_TITLE,
   getSeasonCountdownParts,
   SEASON_END_LABEL,
   type SeasonCountdownParts,
@@ -43,13 +45,13 @@ export function SeasonCountdown({ variant = "hero" }: SeasonCountdownProps) {
       >
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-1.5 text-center text-xs font-bold">
           <span className="inline-flex items-center gap-1.5 uppercase tracking-[0.14em]">
-            <Clock className="h-3.5 w-3.5" aria-hidden />
-            Fim da season
+            <Gift className="h-3.5 w-3.5" aria-hidden />
+            Falta pro {COUNTDOWN_TITLE}
           </span>
           {!mounted || !parts ? (
             <span className="font-mono text-sm tabular-nums opacity-50">···</span>
           ) : parts.ended ? (
-            <span>A season chegou ao fim.</span>
+            <span>{COUNTDOWN_ENDED_TEXT}</span>
           ) : (
             <>
               <span className="rounded-md border-2 border-pure-black bg-pure-white px-2 py-0.5 font-mono text-sm tabular-nums">
@@ -79,7 +81,7 @@ export function SeasonCountdown({ variant = "hero" }: SeasonCountdownProps) {
 
           <div>
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-              Fim da season
+              {COUNTDOWN_TITLE}
             </h2>
             <p className="mt-1 text-xs font-medium text-muted">
               {SEASON_END_LABEL}
@@ -107,12 +109,12 @@ export function SeasonCountdown({ variant = "hero" }: SeasonCountdownProps) {
             </div>
           ) : parts.ended ? (
             <p className="rounded-xl border-pop border-line bg-surface px-4 py-3 text-sm font-medium text-ink">
-              A season encerrou. Bora fechar o ranking e partir pro reset?
+              {COUNTDOWN_ENDED_TEXT}
             </p>
           ) : (
             <div
               className="grid w-full grid-cols-4 gap-2 sm:gap-3"
-              aria-label="Tempo restante até o fim da season"
+              aria-label={`Tempo restante até o ${COUNTDOWN_TITLE}`}
             >
               <CountdownUnit label="Dias" value={parts.days} pad={false} />
               <CountdownUnit label="Horas" value={parts.hours} />

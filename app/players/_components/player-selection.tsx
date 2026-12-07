@@ -10,6 +10,7 @@ import {
   createMatchAction,
   updatePlayerScoreAction,
 } from "@/app/actions/player-actions";
+import { unwrapAction } from "@/lib/actions/result";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PlayerCard } from "./player-card";
@@ -140,13 +141,15 @@ export function PlayerSelection({
     }
     startTransition(async () => {
       try {
-        const result = await createMatchAction({
-          playerIds: selected,
-          balanceTeams,
-          improvedLanes,
-          cartasAtivas,
-          championsRandom,
-        });
+        const result = await unwrapAction(
+          createMatchAction({
+            playerIds: selected,
+            balanceTeams,
+            improvedLanes,
+            cartasAtivas,
+            championsRandom,
+          }),
+        );
         if (result.cardReveal) {
           setPendingCardReveal({
             matchId: result.matchId,
@@ -170,12 +173,14 @@ export function PlayerSelection({
     setErrorMessage(null);
     startTransition(async () => {
       try {
-        const created = await createDraftMatchAction({
-          ...result,
-          improvedLanes,
-          cartasAtivas,
-          championsRandom,
-        });
+        const created = await unwrapAction(
+          createDraftMatchAction({
+            ...result,
+            improvedLanes,
+            cartasAtivas,
+            championsRandom,
+          }),
+        );
         setDraftOpen(false);
         if (created.cardReveal) {
           setPendingCardReveal({
@@ -211,10 +216,12 @@ export function PlayerSelection({
     }
     startTransition(async () => {
       try {
-        await updatePlayerScoreAction({
-          playerId: editingPlayer.id,
-          score: scoreValue,
-        });
+        await unwrapAction(
+          updatePlayerScoreAction({
+            playerId: editingPlayer.id,
+            score: scoreValue,
+          }),
+        );
         setEditingPlayer(null);
         router.refresh();
       } catch (error) {

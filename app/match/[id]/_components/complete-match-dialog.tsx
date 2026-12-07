@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { completeMatchAction } from "@/app/actions/player-actions";
 import { createVotingSessionAction } from "@/app/actions/voting-actions";
+import { unwrapAction } from "@/lib/actions/result";
 import { Button } from "@/components/ui/button";
 import type { MatchWithTeams } from "@/lib/queries/players";
 import {
@@ -285,10 +286,12 @@ export function CompleteMatchDialog({ match, gameReports = [] }: CompleteMatchDi
     if (mode === "voting") {
       startTransition(async () => {
         try {
-          const result = await createVotingSessionAction({
-            matchId: match.id,
-            winnerTeam: team,
-          });
+          const result = await unwrapAction(
+            createVotingSessionAction({
+              matchId: match.id,
+              winnerTeam: team,
+            }),
+          );
           const votingUrl = `${window.location.origin}/voting/${result.sessionId}`;
           setStep("summary");
           setErrorMessage(null);
@@ -367,26 +370,28 @@ export function CompleteMatchDialog({ match, gameReports = [] }: CompleteMatchDi
     startTransition(async () => {
       try {
         setErrorMessage(null);
-        await completeMatchAction({
-          matchId: match.id,
-          winnerTeam,
-          mvpPlayerId,
-          dudPlayerId,
-          ...(roflImport
-            ? {
-                roflImported: true,
-                gameLengthMs: roflImport.gameLengthMs,
-                playerStats: roflImport.playerStats.map((stat) => ({
-                  playerId: stat.playerId,
-                  kills: stat.kills,
-                  deaths: stat.deaths,
-                  assists: stat.assists,
-                  championKey: stat.championKey,
-                  championName: stat.championName,
-                })),
-              }
-            : {}),
-        });
+        await unwrapAction(
+          completeMatchAction({
+            matchId: match.id,
+            winnerTeam,
+            mvpPlayerId,
+            dudPlayerId,
+            ...(roflImport
+              ? {
+                  roflImported: true,
+                  gameLengthMs: roflImport.gameLengthMs,
+                  playerStats: roflImport.playerStats.map((stat) => ({
+                    playerId: stat.playerId,
+                    kills: stat.kills,
+                    deaths: stat.deaths,
+                    assists: stat.assists,
+                    championKey: stat.championKey,
+                    championName: stat.championName,
+                  })),
+                }
+              : {}),
+          }),
+        );
         closeDialog();
         router.refresh();
       } catch (error) {

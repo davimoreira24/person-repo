@@ -11,6 +11,7 @@ import {
 } from "@/lib/db/schema";
 import { getPlayerCareerStatsMap } from "@/lib/queries/players";
 import { getCurrentSeason } from "@/lib/queries/seasons";
+import { runAction } from "@/lib/actions/run";
 
 const CONFIRM_PHRASE = "NOVA SEASON";
 
@@ -19,6 +20,10 @@ const CONFIRM_PHRASE = "NOVA SEASON";
  * abre a próxima season e zera os PDLs. Partidas, prêmios e votos são mantidos.
  */
 export async function resetSeasonAction(input: unknown) {
+  return runAction("resetSeason", () => resetSeason(input));
+}
+
+async function resetSeason(input: unknown) {
   let phrase: string | undefined;
   let token: string | undefined;
   let seasonName: string | undefined;

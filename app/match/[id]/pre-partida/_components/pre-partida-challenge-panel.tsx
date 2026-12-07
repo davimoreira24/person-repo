@@ -6,6 +6,7 @@ import {
   buildDiscordChallengeMessageAction,
   getChallengeStatusAction,
 } from "@/app/actions/challenge-actions";
+import { unwrapAction } from "@/lib/actions/result";
 import { Button } from "@/components/ui/button";
 import type { ChallengeStatus } from "@/lib/queries/challenge";
 import { Check, Copy, Loader2, Swords } from "lucide-react";
@@ -28,7 +29,7 @@ export function PrePartidaChallengePanel({
 
   const refresh = useCallback(async () => {
     const next = await getChallengeStatusAction(matchId);
-    if (next) setStatus(next);
+    if (next.ok && next.data) setStatus(next.data);
   }, [matchId]);
 
   useEffect(() => {
@@ -43,10 +44,12 @@ export function PrePartidaChallengePanel({
     setErrorMessage(null);
     startTransition(async () => {
       try {
-        const { message } = await buildDiscordChallengeMessageAction({
-          matchId,
-          origin: window.location.origin,
-        });
+        const { message } = await unwrapAction(
+          buildDiscordChallengeMessageAction({
+            matchId,
+            origin: window.location.origin,
+          }),
+        );
         await navigator.clipboard.writeText(message);
         setCopyState("copied");
         window.setTimeout(() => setCopyState("idle"), 2500);

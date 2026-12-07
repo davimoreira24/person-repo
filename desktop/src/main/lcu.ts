@@ -23,12 +23,53 @@ export type EogStatsBlock = {
   [key: string]: unknown;
 };
 
+/** Jogador humano da sala; `team` 0 quando a LCU não informa o lado. */
+export type LobbyMember = { puuid: string; gameName?: string; tagLine?: string; team: 0 | 1 | 2 };
+export type CustomLobby = { members: LobbyMember[]; bots: number };
+export type LobbySummary = { humans: number; bots: number };
+
+type LobbyParticipant = {
+  puuid?: string;
+  summonerName?: string;
+  gameName?: string;
+  gameTag?: string;
+  tagLine?: string;
+  isBot?: boolean;
+};
+type LobbyDto = {
+  gameConfig?: {
+    isCustom?: boolean;
+    customTeam100?: LobbyParticipant[];
+    customTeam200?: LobbyParticipant[];
+  };
+  members?: LobbyParticipant[];
+};
+
 type Events = {
   state: [LcuState];
   endOfGame: [EogStatsBlock, LolAccount | null];
+  lobby: [LobbySummary | null];
 };
 
 const EOG_PATH = "/lol-end-of-game/v1/eog-stats-block";
+const LOBBY_PATH = "/lol-lobby/v2/lobby";
+
+function lobbyParticipants(dto: LobbyDto | null): Array<[LobbyParticipant, 0 | 1 | 2]> | null {
+  if (!dto?.gameConfig?.isCustom) return null;
+  const blue = dto.gameConfig.customTeam100 ?? [];
+  const red = dto.gameConfig.customTeam200 ?? [];
+  if (blue.length + red.length > 0) {
+    return [...blue.map((p) => [p, 1] as [LobbyParticipant, 1]), ...red.map((p) => [p, 2] as [LobbyParticipant, 2])];
+  }
+  return (dto.members ?? []).map((p) => [p, 0]);
+}
+
+function summarizeLobby(dto: LobbyDto | null): LobbySummary | null {
+  const all = lobbyParticipants(dto);
+  if (!all) return null;
+  const humans = all.filter(([p]) => !p.isBot && p.puuid).length;
+  return { humans, bots: all.length - humans };
+}
 const PHASE_PATH = "/lol-gameflow/v1/gameflow-phase";
 const RETRY_MS = 5_000;
 
@@ -92,6 +133,7 @@ export class LcuWatcher extends EventEmitter<Events> {
       this.teardown();
       this.account = null;
       this.phase = null;
+      this.setLobby(null);
       if (this.state.kind !== "elevated") this.setState({ kind: "waiting" });
       await sleep(RETRY_MS);
     }
@@ -126,6 +168,39 @@ export class LcuWatcher extends EventEmitter<Events> {
     this.ws.subscribe(EOG_PATH, (block: EogStatsBlock | null) => {
       if (block) this.handleEog(block);
     });
+
+    this.setLobby(summarizeLobby(await this.get<LobbyDto>(LOBBY_PATH)));
+    this.ws.subscribe(LOBBY_PATH, (dto: LobbyDto | null) => this.setLobby(summarizeLobby(dto)));
+  }
+
+  lobby: LobbySummary | null = null;
+
+  private setLobby(summary: LobbySummary | null) {
+    if (summary?.humans === this.lobby?.humans && summary?.bots === this.lobby?.bots) return;
+    this.lobby = summary;
+    this.emit("lobby", summary);
+  }
+
+  /** Sala personalizada atual com Riot ID de cada humano; null fora de personalizada. */
+  async readCustomLobby(): Promise<CustomLobby | null> {
+    const all = lobbyParticipants(await this.get<LobbyDto>(LOBBY_PATH));
+    if (!all) return null;
+    const humans = all.filter(([p]) => !p.isBot && p.puuid);
+    const members = await Promise.all(
+      humans.map(async ([p, team]): Promise<LobbyMember> => {
+        let gameName = p.gameName;
+        let tagLine = p.gameTag ?? p.tagLine;
+        if (!gameName || !tagLine) {
+          const summoner = await this.get<{ gameName?: string; tagLine?: string; displayName?: string }>(
+            `/lol-summoner/v2/summoners/puuid/${encodeURIComponent(p.puuid!)}`,
+          );
+          gameName = gameName || summoner?.gameName || summoner?.displayName || p.summonerName;
+          tagLine = tagLine || summoner?.tagLine;
+        }
+        return { puuid: p.puuid!, gameName: gameName || undefined, tagLine: tagLine || undefined, team };
+      }),
+    );
+    return { members, bots: all.length - humans.length };
   }
 
   private async get<T>(url: string): Promise<T | null> {

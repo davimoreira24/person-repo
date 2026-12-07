@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
 import { createDraftMatchAction } from "@/app/actions/player-actions";
+import { unwrapAction } from "@/lib/actions/result";
 import { GameCardRevealOverlay } from "@/components/game-card-reveal-overlay";
 import { DraftOverlay, type DraftResult } from "@/app/players/_components/draft-overlay";
 import { readLobbyConditionsFromStorage } from "@/lib/lobby-conditions-storage";
@@ -16,9 +17,14 @@ interface ReplayDraftButtonProps {
   /** Os 10 jogadores da partida original — manterão a composição da lobby. */
   players: Player[];
   disabled?: boolean;
+  label?: string;
 }
 
-export function ReplayDraftButton({ players, disabled }: ReplayDraftButtonProps) {
+export function ReplayDraftButton({
+  players,
+  disabled,
+  label = "Jogar novamente (re-draft)",
+}: ReplayDraftButtonProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [draftOpen, setDraftOpen] = useState(false);
@@ -34,12 +40,14 @@ export function ReplayDraftButton({ players, disabled }: ReplayDraftButtonProps)
       try {
         const { improvedLanes, cartasAtivas, championsRandom } =
           readLobbyConditionsFromStorage();
-        const created = await createDraftMatchAction({
-          ...result,
-          improvedLanes,
-          cartasAtivas,
-          championsRandom,
-        });
+        const created = await unwrapAction(
+          createDraftMatchAction({
+            ...result,
+            improvedLanes,
+            cartasAtivas,
+            championsRandom,
+          }),
+        );
         setDraftOpen(false);
         if (created.cardReveal) {
           setPendingReveal({
@@ -77,7 +85,7 @@ export function ReplayDraftButton({ players, disabled }: ReplayDraftButtonProps)
             : "Faltam jogadores na partida original."
         }
       >
-        {isPending ? "Iniciando..." : "Jogar novamente (re-draft)"}
+        {isPending ? "Iniciando..." : label}
       </Button>
 
       {errorMessage ? (

@@ -8,6 +8,7 @@ import {
   finalizePreMatchLoadoutAction,
   type BravuraRevealRow,
 } from "@/app/actions/pre-match-actions";
+import { unwrapAction } from "@/lib/actions/result";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { BRAVURA_WIN_BONUS } from "@/lib/match/bravura";
@@ -62,10 +63,12 @@ export function PrePartidaClient({
     setErrorMessage(null);
     startTransition(async () => {
       try {
-        const result = await finalizePreMatchLoadoutAction({
-          matchId: loadout.matchId,
-          bravuraPlayerIds: bravuraAvailable ? [...bravuraIds] : [],
-        });
+        const result = await unwrapAction(
+          finalizePreMatchLoadoutAction({
+            matchId: loadout.matchId,
+            bravuraPlayerIds: bravuraAvailable ? [...bravuraIds] : [],
+          }),
+        );
 
         if (result.revealed.length > 0) {
           setRevealed(result.revealed);

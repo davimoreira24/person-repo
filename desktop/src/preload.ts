@@ -11,6 +11,8 @@ const bridge: DesktopBridge = {
   pair: (link) => ipcRenderer.invoke("pair", link),
   unpair: () => ipcRenderer.invoke("unpair"),
   openPerson: () => ipcRenderer.invoke("open-person"),
+  openWallet: () => ipcRenderer.invoke("open-wallet"),
+  createFromLobby: () => ipcRenderer.invoke("create-from-lobby"),
 };
 
 contextBridge.exposeInMainWorld("personDesktop", bridge);

@@ -25,6 +25,7 @@ const PRELOAD = path.join(__dirname, "..", "preload.js");
 
 const windowBackground = () => (nativeTheme.shouldUseDarkColors ? "#181614" : "#f2ecdf");
 const STARTED_HIDDEN = process.argv.includes("--hidden");
+const WALLET_ARG = "--wallet";
 
 let mainWindow: BrowserWindow | null = null;
 let statusWindow: BrowserWindow | null = null;
@@ -38,6 +39,7 @@ const status: DesktopStatus = {
   lol: { kind: "waiting" },
   person: { kind: "unpaired" },
   lastReport: null,
+  lobby: null,
   version: app.getVersion(),
 };
 
@@ -107,6 +109,39 @@ function openInMain(pathname: string) {
   win.focus();
 }
 
+function openWallet() {
+  if (!session) return showStatusWindow();
+  statusWindow?.close();
+  openInMain(`/carteira/${session.token}`);
+}
+
+/** Lê a sala personalizada e abre o Person com os jogadores dela. */
+async function createFromLobby(): Promise<PairResult> {
+  if (!session) {
+    showStatusWindow();
+    return { ok: false, error: "Pareie o app com sua carteira primeiro." };
+  }
+  if (lcu.state.kind !== "connected") {
+    return { ok: false, error: "Abra o cliente do LoL primeiro." };
+  }
+  const lobby = await lcu.readCustomLobby();
+  if (!lobby) {
+    return { ok: false, error: "Você não está numa sala personalizada." };
+  }
+  if (lobby.members.length === 0) {
+    return { ok: false, error: "A sala só tem bots." };
+  }
+  const payload = Buffer.from(JSON.stringify(lobby.members)).toString("base64url");
+  statusWindow?.close();
+  openInMain(`/sala?m=${payload}`);
+  return { ok: true };
+}
+
+async function createFromLobbyWithNotice() {
+  const result = await createFromLobby();
+  if (!result.ok) notify("Não deu pra ler a sala", result.error, showStatusWindow);
+}
+
 function ensureMainWindow(): BrowserWindow {
   if (mainWindow && !mainWindow.isDestroyed()) return mainWindow;
 
@@ -118,10 +153,17 @@ function ensureMainWindow(): BrowserWindow {
     show: false,
     backgroundColor: windowBackground(),
     icon: ICON,
-    autoHideMenuBar: true,
     title: "person dos crias",
     webPreferences: { contextIsolation: true, sandbox: true },
   });
+  mainWindow.setMenu(
+    Menu.buildFromTemplate([
+      { label: "Minha carteira", click: openWallet },
+      { label: "Criar partida com a sala", click: () => void createFromLobbyWithNotice() },
+      { label: "Início", click: () => openInMain("/") },
+      { label: "Recarregar", accelerator: "F5", click: () => mainWindow?.webContents.reload() },
+    ]),
+  );
 
   const isPersonUrl = (url: string) => !!session && url.startsWith(session.personUrl);
 
@@ -153,8 +195,9 @@ function showStatusWindow() {
   }
   statusWindow = new BrowserWindow({
     width: 460,
-    height: 620,
-    resizable: false,
+    height: 760,
+    minWidth: 420,
+    minHeight: 480,
     backgroundColor: windowBackground(),
     icon: ICON,
     autoHideMenuBar: true,
@@ -187,12 +230,15 @@ function refreshTray() {
   tray.setToolTip(`Person Desktop\n${lolLine}\n${personLine}`);
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: "Abrir Person", click: () => openInMain("/") },
+      { label: "Minha carteira", enabled: !!session, click: openWallet },
       {
-        label: "Minha carteira",
-        enabled: !!session,
-        click: () => session && openInMain(`/carteira/${session.token}`),
+        label: status.lobby
+          ? `Criar partida com a sala (${status.lobby.humans} na sala)`
+          : "Criar partida com a sala",
+        enabled: !!session && !!status.lobby,
+        click: () => void createFromLobbyWithNotice(),
       },
+      { label: "Abrir Person", click: () => openInMain("/") },
       { type: "separator" },
       { label: lolLine, enabled: false },
       { label: personLine, enabled: false },
@@ -248,6 +294,9 @@ function registerIpc() {
     statusWindow?.close();
     openInMain("/");
   });
+
+  ipcMain.handle("open-wallet", () => openWallet());
+  ipcMain.handle("create-from-lobby", () => createFromLobby());
 }
 
 function wireLcu() {
@@ -261,6 +310,11 @@ function wireLcu() {
       lastPuuid = puuid;
       void verifySession();
     }
+  });
+
+  lcu.on("lobby", (summary) => {
+    status.lobby = summary;
+    publishStatus();
   });
 
   lcu.on("endOfGame", async (block, account) => {
@@ -291,6 +345,21 @@ function setupAutoStart() {
   app.setLoginItemSettings({ openAtLogin: true, args: ["--hidden"] });
 }
 
+/** Atalho no clique direito do ícone na barra de tarefas do Windows. */
+function setupTaskbarTasks() {
+  if (process.platform !== "win32") return;
+  app.setUserTasks([
+    {
+      program: process.execPath,
+      arguments: WALLET_ARG,
+      iconPath: process.execPath,
+      iconIndex: 0,
+      title: "Minha carteira",
+      description: "Abre sua carteira do Person",
+    },
+  ]);
+}
+
 function setupUpdater() {
   if (!app.isPackaged) return;
   autoUpdater.checkForUpdatesAndNotify().catch((error) => console.warn("[updater]", error));
@@ -303,8 +372,9 @@ function setupUpdater() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    if (session) openInMain("/");
+  app.on("second-instance", (_event, argv) => {
+    if (argv.includes(WALLET_ARG)) openWallet();
+    else if (session) openInMain("/");
     else showStatusWindow();
   });
 
@@ -313,7 +383,7 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc();
 
     tray = new Tray(nativeImage.createFromPath(TRAY_ICON));
-    tray.on("double-click", () => openInMain("/"));
+    tray.on("click", openWallet);
     refreshTray();
 
     session = loadSession();
@@ -322,11 +392,13 @@ if (!app.requestSingleInstanceLock()) {
     }
 
     if (!session) showStatusWindow();
+    else if (process.argv.includes(WALLET_ARG)) openWallet();
     else if (!STARTED_HIDDEN) openInMain("/");
 
     void verifySession();
     wireLcu();
     setupAutoStart();
+    setupTaskbarTasks();
     setupUpdater();
   });
 
