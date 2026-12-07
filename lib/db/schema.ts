@@ -87,6 +87,8 @@ export const coinReasonEnum = pgEnum("coin_reason", [
   "buy_title",
   "buy_pdl",
   "season_reset",
+  "buy_lane",
+  "buy_insurance",
 ]);
 
 export const gameCards = pgTable(
@@ -357,6 +359,35 @@ export const captainTickets = pgTable("captain_tickets", {
   }),
 });
 
+export const laneTickets = pgTable("lane_tickets", {
+  id: serial("id").primaryKey(),
+  playerId: integer("player_id")
+    .notNull()
+    .references(() => players.id, { onDelete: "cascade" }),
+  /** Índice da rota no time: 0 Topo, 1 Selva, 2 Meio, 3 Atirador, 4 Suporte. */
+  lane: integer("lane").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  usedMatchId: integer("used_match_id").references(() => matches.id, {
+    onDelete: "set null",
+  }),
+});
+
+/** Seguro de PDL: só é gasto numa derrota sem Desafio PDL. */
+export const pdlInsurances = pgTable("pdl_insurances", {
+  id: serial("id").primaryKey(),
+  playerId: integer("player_id")
+    .notNull()
+    .references(() => players.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  usedMatchId: integer("used_match_id").references(() => matches.id, {
+    onDelete: "set null",
+  }),
+});
+
 /** Estatísticas de fim de jogo enviadas pelo Person Desktop, já no formato do import de replay. */
 export const matchGameReports = pgTable(
   "match_game_reports",
@@ -459,6 +490,8 @@ export const schema = {
   matchBets,
   matchBans,
   captainTickets,
+  laneTickets,
+  pdlInsurances,
 };
 
 export type Player = typeof players.$inferSelect;

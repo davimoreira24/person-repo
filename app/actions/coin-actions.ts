@@ -2,13 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   captainTickets,
+  laneTickets,
   matchBans,
   matchBets,
   matches,
+  pdlInsurances,
   players,
 } from "@/lib/db/schema";
 import { requireWalletIdentity } from "@/lib/coins/identity";
@@ -16,18 +18,25 @@ import { grantCoins } from "@/lib/coins/ledger";
 import {
   BET_MAX,
   BET_MIN,
+  CAPTAIN_COOLDOWN_DAYS,
+  LANE_NAMES,
   PDL_CONVERSION_AMOUNT,
   PDL_CONVERSION_COOLDOWN_DAYS,
   PRICE_BAN,
   PRICE_CAPTAIN,
+  PRICE_LANE,
   PRICE_PDL_CONVERSION,
+  PRICE_PDL_INSURANCE,
   PRICE_TITLE,
   TITLE_MAX_LENGTH,
 } from "@/lib/coins/rules";
 import {
+  cooldownEndsAt,
   getActiveMatchForPlayer,
   getLastPdlConversionAt,
+  getLastPurchaseAt,
   hasUnusedCaptainTicket,
+  hasUnusedPdlInsurance,
 } from "@/lib/queries/wallet";
 import { fetchChampionCatalog } from "@/lib/lol/meraki-champions";
 import { DISCORD_COLORS, matchUrl, postDiscordWebhook } from "@/lib/discord/webhook";
@@ -180,6 +189,13 @@ export async function buyCaptainAction(input: unknown): Promise<CoinActionResult
     if (await hasUnusedCaptainTicket(me.playerId)) {
       throw new Error("Você já tem um ticket de capitão esperando a próxima partida.");
     }
+    const availableAt = cooldownEndsAt(
+      await getLastPurchaseAt(me.playerId, "buy_captain"),
+      CAPTAIN_COOLDOWN_DAYS,
+    );
+    if (availableAt) {
+      throw new Error(`Só dá pra comprar capitão 1x a cada ${CAPTAIN_COOLDOWN_DAYS} dias.`);
+    }
 
     await db.transaction(async (tx) => {
       await grantCoins(tx, {
@@ -192,6 +208,68 @@ export async function buyCaptainAction(input: unknown): Promise<CoinActionResult
 
     revalidateWallet(token, me.playerId);
     revalidatePath("/players");
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+const laneSchema = z.object({
+  token: z.string(),
+  lane: z.number().int().min(0).max(LANE_NAMES.length - 1),
+});
+
+/** Com ticket ainda não usado, só troca a rota (sem cobrar de novo). */
+export async function buyLaneAction(input: unknown): Promise<CoinActionResult> {
+  try {
+    const parsed = laneSchema.safeParse(input);
+    if (!parsed.success) throw new Error("Escolha uma rota.");
+    const { token, lane } = parsed.data;
+    const me = await requireWalletIdentity(token);
+
+    await db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select({ id: laneTickets.id })
+        .from(laneTickets)
+        .where(and(eq(laneTickets.playerId, me.playerId), isNull(laneTickets.usedMatchId)))
+        .for("update");
+      if (existing) {
+        await tx.update(laneTickets).set({ lane }).where(eq(laneTickets.id, existing.id));
+        return;
+      }
+      await grantCoins(tx, {
+        playerId: me.playerId,
+        amount: -PRICE_LANE,
+        reason: "buy_lane",
+      });
+      await tx.insert(laneTickets).values({ playerId: me.playerId, lane });
+    });
+
+    revalidateWallet(token, me.playerId);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function buyPdlInsuranceAction(input: unknown): Promise<CoinActionResult> {
+  try {
+    const token = z.object({ token: z.string() }).parse(input).token;
+    const me = await requireWalletIdentity(token);
+    if (await hasUnusedPdlInsurance(me.playerId)) {
+      throw new Error("Você já tem um seguro de PDL ativo.");
+    }
+
+    await db.transaction(async (tx) => {
+      await grantCoins(tx, {
+        playerId: me.playerId,
+        amount: -PRICE_PDL_INSURANCE,
+        reason: "buy_insurance",
+      });
+      await tx.insert(pdlInsurances).values({ playerId: me.playerId });
+    });
+
+    revalidateWallet(token, me.playerId);
     return { ok: true };
   } catch (e) {
     return fail(e);

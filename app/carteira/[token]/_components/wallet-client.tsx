@@ -8,6 +8,8 @@ import {
   Coins,
   Crown,
   Loader2,
+  MapPin,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
   Type,
@@ -15,6 +17,8 @@ import {
 import {
   buyBanAction,
   buyCaptainAction,
+  buyLaneAction,
+  buyPdlInsuranceAction,
   buyTitleAction,
   convertPdlAction,
   placeBetAction,
@@ -26,11 +30,15 @@ import { poolMultiplier } from "@/lib/coins/pool";
 import {
   BET_MAX,
   BET_MIN,
+  CAPTAIN_COOLDOWN_DAYS,
   COIN_REASON_LABELS,
+  LANE_NAMES,
   PDL_CONVERSION_AMOUNT,
   PRICE_BAN,
   PRICE_CAPTAIN,
+  PRICE_LANE,
   PRICE_PDL_CONVERSION,
+  PRICE_PDL_INSURANCE,
   PRICE_TITLE,
   TITLE_MAX_LENGTH,
 } from "@/lib/coins/rules";
@@ -454,6 +462,11 @@ export function WalletClient({ token, wallet, banOptions }: WalletClientProps) {
               <Note tone="ok">
                 Ticket ativo: você tem prioridade pra ser capitão no próximo draft em que estiver.
               </Note>
+            ) : wallet.captainAvailableAt ? (
+              <p className="mt-auto text-sm text-muted">
+                1x a cada {CAPTAIN_COOLDOWN_DAYS} dias. Disponível de novo em{" "}
+                <span className="font-mono">{dateTime.format(wallet.captainAvailableAt)}</span>.
+              </p>
             ) : (
               <Button
                 type="button"
@@ -467,6 +480,108 @@ export function WalletClient({ token, wallet, banOptions }: WalletClientProps) {
               >
                 Comprar ticket de capitão
               </Button>
+            )}
+          </ShopItem>
+
+          <ShopItem icon={MapPin} tint="bg-tint-yellow" title="Escolher a lane" price={PRICE_LANE}>
+            {wallet.laneTicket !== null ? (
+              <Note tone="ok">
+                Ticket ativo: você joga de{" "}
+                <strong>{LANE_NAMES[wallet.laneTicket]}</strong> na próxima partida. Pode trocar a
+                rota de graça até lá.
+              </Note>
+            ) : (
+              <p className="text-sm text-muted">
+                Vale pra próxima partida em que você estiver. Se alguém do seu time comprou a
+                mesma rota antes, ele leva e você guarda o ticket.
+              </p>
+            )}
+            <div className="mt-auto flex flex-wrap gap-1.5">
+              {LANE_NAMES.map((name, lane) => {
+                const current = wallet.laneTicket === lane;
+                const hasTicket = wallet.laneTicket !== null;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    disabled={
+                      isPending || current || (!hasTicket && wallet.coins < PRICE_LANE)
+                    }
+                    onClick={() =>
+                      hasTicket
+                        ? run(() => buyLaneAction({ token, lane }), `Rota trocada pra ${name}!`)
+                        : setPurchase({
+                            tone: "gold",
+                            heading: `Jogar de ${name}?`,
+                            description: (
+                              <>
+                                Na próxima partida em que você estiver, sua rota vai ser{" "}
+                                <strong className="text-ink">{name}</strong>. Dá pra trocar a rota
+                                depois sem pagar de novo.
+                              </>
+                            ),
+                            cost: PRICE_LANE,
+                            confirmLabel: "Comprar",
+                            successLabel: name,
+                            action: () => buyLaneAction({ token, lane }),
+                          })
+                    }
+                    className={`rounded-xl border-2 border-line px-2.5 py-1.5 text-xs font-bold transition-[transform,background-color,box-shadow] duration-100 hover:-translate-y-0.5 hover:shadow-pop-sm disabled:pointer-events-none ${
+                      current
+                        ? "bg-primary text-pure-white"
+                        : "bg-surface text-ink hover:bg-tint-yellow disabled:opacity-40"
+                    }`}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
+            </div>
+          </ShopItem>
+
+          <ShopItem
+            icon={ShieldCheck}
+            tint="bg-tint-mint"
+            title="Seguro de PDL"
+            price={PRICE_PDL_INSURANCE}
+            priceSuffix="−50% na derrota"
+          >
+            {wallet.hasPdlInsurance ? (
+              <Note tone="ok">
+                Seguro ativo: na próxima derrota você perde só metade do PDL do time.
+              </Note>
+            ) : (
+              <>
+                <p className="text-sm text-muted">
+                  Na próxima derrota, perde só metade do PDL do time. Só é gasto quando você
+                  perde, e não vale em partida com Desafio PDL ativado.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-auto"
+                  disabled={isPending || wallet.coins < PRICE_PDL_INSURANCE}
+                  onClick={() =>
+                    setPurchase({
+                      tone: "gold",
+                      heading: "Comprar seguro de PDL?",
+                      description: (
+                        <>
+                          Na sua próxima derrota (sem Desafio PDL), você perde só metade do PDL do
+                          time. Fica guardado até precisar.
+                        </>
+                      ),
+                      cost: PRICE_PDL_INSURANCE,
+                      confirmLabel: "Comprar",
+                      successLabel: "Segurado!",
+                      action: () => buyPdlInsuranceAction({ token }),
+                    })
+                  }
+                >
+                  Comprar seguro
+                </Button>
+              </>
             )}
           </ShopItem>
 

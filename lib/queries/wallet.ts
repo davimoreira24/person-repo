@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import {
   captainTickets,
   coinTransactions,
+  laneTickets,
+  pdlInsurances,
   matchBans,
   matchBets,
   matchPlayers,
@@ -13,7 +15,7 @@ import {
   type MatchBan,
 } from "@/lib/db/schema";
 import { betPoolTotals, type BetPoolTotals } from "@/lib/coins/pool";
-import { PDL_CONVERSION_COOLDOWN_DAYS } from "@/lib/coins/rules";
+import { CAPTAIN_COOLDOWN_DAYS, PDL_CONVERSION_COOLDOWN_DAYS } from "@/lib/coins/rules";
 
 export type WalletActiveMatch = {
   matchId: number;
@@ -34,6 +36,11 @@ export type WalletView = {
   score: number;
   customTitle: string | null;
   hasCaptainTicket: boolean;
+  /** Fim do intervalo entre compras de capitão; null = pode comprar. */
+  captainAvailableAt: Date | null;
+  /** Rota escolhida no ticket ainda não usado (0 Topo … 4 Suporte). */
+  laneTicket: number | null;
+  hasPdlInsurance: boolean;
   pdlConversionAvailableAt: Date | null;
   transactions: Array<{
     id: number;
@@ -99,19 +106,51 @@ export async function getActiveMatchForPlayer(
   };
 }
 
-export async function getLastPdlConversionAt(playerId: number): Promise<Date | null> {
+export async function getLastPurchaseAt(
+  playerId: number,
+  reason: CoinReason,
+): Promise<Date | null> {
   const [row] = await db
     .select({ createdAt: coinTransactions.createdAt })
     .from(coinTransactions)
     .where(
       and(
         eq(coinTransactions.playerId, playerId),
-        eq(coinTransactions.reason, "buy_pdl"),
+        eq(coinTransactions.reason, reason),
       ),
     )
     .orderBy(desc(coinTransactions.createdAt))
     .limit(1);
   return row?.createdAt ?? null;
+}
+
+export async function getLastPdlConversionAt(playerId: number): Promise<Date | null> {
+  return getLastPurchaseAt(playerId, "buy_pdl");
+}
+
+/** Quando a compra volta a ficar disponível, ou null se já está. */
+export function cooldownEndsAt(last: Date | null, days: number): Date | null {
+  if (!last) return null;
+  const end = new Date(last.getTime() + days * 86_400_000);
+  return end > new Date() ? end : null;
+}
+
+export async function getUnusedLaneTicket(playerId: number): Promise<{ lane: number } | null> {
+  const [row] = await db
+    .select({ lane: laneTickets.lane })
+    .from(laneTickets)
+    .where(and(eq(laneTickets.playerId, playerId), isNull(laneTickets.usedMatchId)))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function hasUnusedPdlInsurance(playerId: number): Promise<boolean> {
+  const [row] = await db
+    .select({ id: pdlInsurances.id })
+    .from(pdlInsurances)
+    .where(and(eq(pdlInsurances.playerId, playerId), isNull(pdlInsurances.usedMatchId)))
+    .limit(1);
+  return Boolean(row);
 }
 
 export async function hasUnusedCaptainTicket(playerId: number): Promise<boolean> {
@@ -141,8 +180,15 @@ export async function getWalletView(playerId: number): Promise<WalletView | null
 
   if (!player) return null;
 
-  const [transactions, activeMatch, lastConversion, hasCaptainTicket] =
-    await Promise.all([
+  const [
+    transactions,
+    activeMatch,
+    lastConversion,
+    hasCaptainTicket,
+    lastCaptainPurchase,
+    laneTicket,
+    hasPdlInsurance,
+  ] = await Promise.all([
       db
         .select({
           id: coinTransactions.id,
@@ -158,13 +204,10 @@ export async function getWalletView(playerId: number): Promise<WalletView | null
       getActiveMatchForPlayer(playerId),
       getLastPdlConversionAt(playerId),
       hasUnusedCaptainTicket(playerId),
+      getLastPurchaseAt(playerId, "buy_captain"),
+      getUnusedLaneTicket(playerId),
+      hasUnusedPdlInsurance(playerId),
     ]);
-
-  const pdlConversionAvailableAt = lastConversion
-    ? new Date(
-        lastConversion.getTime() + PDL_CONVERSION_COOLDOWN_DAYS * 86_400_000,
-      )
-    : null;
 
   return {
     playerId: player.id,
@@ -174,10 +217,10 @@ export async function getWalletView(playerId: number): Promise<WalletView | null
     score: player.score,
     customTitle: player.customTitle,
     hasCaptainTicket,
-    pdlConversionAvailableAt:
-      pdlConversionAvailableAt && pdlConversionAvailableAt > new Date()
-        ? pdlConversionAvailableAt
-        : null,
+    captainAvailableAt: cooldownEndsAt(lastCaptainPurchase, CAPTAIN_COOLDOWN_DAYS),
+    laneTicket: laneTicket?.lane ?? null,
+    hasPdlInsurance,
+    pdlConversionAvailableAt: cooldownEndsAt(lastConversion, PDL_CONVERSION_COOLDOWN_DAYS),
     transactions,
     activeMatch,
   };
