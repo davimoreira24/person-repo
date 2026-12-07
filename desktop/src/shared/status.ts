@@ -20,4 +20,5 @@ export type DesktopBridge = {
   pair(link: string): Promise<PairResult>;
   unpair(): Promise<void>;
   openPerson(): Promise<void>;
+  openWallet(): Promise<void>;
 };

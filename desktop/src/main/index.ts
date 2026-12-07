@@ -25,6 +25,7 @@ const PRELOAD = path.join(__dirname, "..", "preload.js");
 
 const windowBackground = () => (nativeTheme.shouldUseDarkColors ? "#181614" : "#f2ecdf");
 const STARTED_HIDDEN = process.argv.includes("--hidden");
+const WALLET_ARG = "--wallet";
 
 let mainWindow: BrowserWindow | null = null;
 let statusWindow: BrowserWindow | null = null;
@@ -107,6 +108,12 @@ function openInMain(pathname: string) {
   win.focus();
 }
 
+function openWallet() {
+  if (!session) return showStatusWindow();
+  statusWindow?.close();
+  openInMain(`/carteira/${session.token}`);
+}
+
 function ensureMainWindow(): BrowserWindow {
   if (mainWindow && !mainWindow.isDestroyed()) return mainWindow;
 
@@ -118,10 +125,16 @@ function ensureMainWindow(): BrowserWindow {
     show: false,
     backgroundColor: windowBackground(),
     icon: ICON,
-    autoHideMenuBar: true,
     title: "person dos crias",
     webPreferences: { contextIsolation: true, sandbox: true },
   });
+  mainWindow.setMenu(
+    Menu.buildFromTemplate([
+      { label: "Minha carteira", click: openWallet },
+      { label: "Início", click: () => openInMain("/") },
+      { label: "Recarregar", accelerator: "F5", click: () => mainWindow?.webContents.reload() },
+    ]),
+  );
 
   const isPersonUrl = (url: string) => !!session && url.startsWith(session.personUrl);
 
@@ -153,7 +166,7 @@ function showStatusWindow() {
   }
   statusWindow = new BrowserWindow({
     width: 460,
-    height: 620,
+    height: 680,
     resizable: false,
     backgroundColor: windowBackground(),
     icon: ICON,
@@ -187,12 +200,8 @@ function refreshTray() {
   tray.setToolTip(`Person Desktop\n${lolLine}\n${personLine}`);
   tray.setContextMenu(
     Menu.buildFromTemplate([
+      { label: "Minha carteira", enabled: !!session, click: openWallet },
       { label: "Abrir Person", click: () => openInMain("/") },
-      {
-        label: "Minha carteira",
-        enabled: !!session,
-        click: () => session && openInMain(`/carteira/${session.token}`),
-      },
       { type: "separator" },
       { label: lolLine, enabled: false },
       { label: personLine, enabled: false },
@@ -248,6 +257,8 @@ function registerIpc() {
     statusWindow?.close();
     openInMain("/");
   });
+
+  ipcMain.handle("open-wallet", () => openWallet());
 }
 
 function wireLcu() {
@@ -291,6 +302,21 @@ function setupAutoStart() {
   app.setLoginItemSettings({ openAtLogin: true, args: ["--hidden"] });
 }
 
+/** Atalho no clique direito do ícone na barra de tarefas do Windows. */
+function setupTaskbarTasks() {
+  if (process.platform !== "win32") return;
+  app.setUserTasks([
+    {
+      program: process.execPath,
+      arguments: WALLET_ARG,
+      iconPath: process.execPath,
+      iconIndex: 0,
+      title: "Minha carteira",
+      description: "Abre sua carteira do Person",
+    },
+  ]);
+}
+
 function setupUpdater() {
   if (!app.isPackaged) return;
   autoUpdater.checkForUpdatesAndNotify().catch((error) => console.warn("[updater]", error));
@@ -303,8 +329,9 @@ function setupUpdater() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
-  app.on("second-instance", () => {
-    if (session) openInMain("/");
+  app.on("second-instance", (_event, argv) => {
+    if (argv.includes(WALLET_ARG)) openWallet();
+    else if (session) openInMain("/");
     else showStatusWindow();
   });
 
@@ -313,7 +340,7 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc();
 
     tray = new Tray(nativeImage.createFromPath(TRAY_ICON));
-    tray.on("double-click", () => openInMain("/"));
+    tray.on("click", openWallet);
     refreshTray();
 
     session = loadSession();
@@ -322,11 +349,13 @@ if (!app.requestSingleInstanceLock()) {
     }
 
     if (!session) showStatusWindow();
+    else if (process.argv.includes(WALLET_ARG)) openWallet();
     else if (!STARTED_HIDDEN) openInMain("/");
 
     void verifySession();
     wireLcu();
     setupAutoStart();
+    setupTaskbarTasks();
     setupUpdater();
   });
 

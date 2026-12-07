@@ -225,12 +225,25 @@ button:disabled {
 
 #paired-actions {
   display: flex;
+  flex-direction: column;
   gap: 10px;
   margin-top: 12px;
 }
 
-#paired-actions button {
+#paired-actions .row {
+  display: flex;
+  gap: 10px;
+}
+
+#paired-actions .row button {
   flex: 1;
+}
+
+button.wallet {
+  background: var(--yellow);
+  color: #151414;
+  font-size: 15px;
+  padding: 13px 14px;
 }
 
 .hint {

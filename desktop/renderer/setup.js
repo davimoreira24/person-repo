@@ -72,6 +72,7 @@ $("pair-form").addEventListener("submit", async (event) => {
   }
 });
 
+$("open-wallet").addEventListener("click", () => bridge.openWallet());
 $("open-person").addEventListener("click", () => bridge.openPerson());
 $("unpair").addEventListener("click", () => bridge.unpair());
 
