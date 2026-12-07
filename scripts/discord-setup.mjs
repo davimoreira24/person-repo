@@ -114,24 +114,19 @@ for (const role of layout.roles) {
 }
 
 try {
-  const me = await api("GET", `/guilds/${guildId}/members/${app.id}`);
+  // Cargos novos nascem empatados na posição 1; o do bot precisa ficar acima pra conseguir atribuí-los.
   const allRoles = await api("GET", `/guilds/${guildId}/roles`);
-  const botTop = Math.max(
-    0,
-    ...allRoles.filter((r) => me.roles.includes(r.id)).map((r) => r.position),
-  );
+  const botRole = allRoles.find((r) => r.managed && r.tags?.bot_id === app.id);
   const count = layout.roles.length;
-  if (botTop > count) {
-    await api(
-      "PATCH",
-      `/guilds/${guildId}/roles`,
-      layout.roles.map((role, index) => ({ id: roleIds[role.key], position: count - index })),
-    );
-  } else {
-    console.warn("! Arraste o cargo do bot pro topo da lista de cargos e rode de novo pra ordenar.");
-  }
+  await api("PATCH", `/guilds/${guildId}/roles`, [
+    ...(botRole ? [{ id: botRole.id, position: count + 1 }] : []),
+    ...layout.roles.map((role, index) => ({ id: roleIds[role.key], position: count - index })),
+  ]);
+  console.log("✓ ordem dos cargos");
 } catch (error) {
-  console.warn(`! Não consegui ordenar os cargos: ${error.message}`);
+  console.warn(
+    `! Não consegui ordenar os cargos (${error.message}). Arraste o cargo do bot pro topo em Configurações → Cargos.`,
+  );
 }
 
 // ── Canais ────────────────────────────────────────────────────────────
