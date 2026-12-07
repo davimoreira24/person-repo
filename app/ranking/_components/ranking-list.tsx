@@ -167,7 +167,7 @@ export function RankingList({ players, clownPlayerId = null }: RankingListProps)
           <Trophy className="h-9 w-9 text-ink" />
         </span>
         <p className="font-display text-xl font-extrabold tracking-tight text-ink">
-          Nenhum jogador cadastrado ainda.
+          Ninguém jogou nesta season ainda.
         </p>
       </motion.div>
     );

@@ -11,6 +11,7 @@ import {
 } from "@/lib/discord/guild-sync";
 import { DISCORD_COLORS } from "@/lib/discord/webhook";
 import { getSiteUrl } from "@/lib/site-url";
+import { getPlayerCareerStatsMap } from "@/lib/queries/players";
 
 export const dynamic = "force-dynamic";
 
@@ -139,11 +140,19 @@ async function handleVincular(interaction: Interaction) {
 }
 
 async function handleRanking() {
-  const top = await db
-    .select({ name: players.name, score: players.score })
-    .from(players)
-    .orderBy(desc(players.score), asc(players.name))
-    .limit(10);
+  const [all, careerMap] = await Promise.all([
+    db
+      .select({ id: players.id, name: players.name, score: players.score })
+      .from(players)
+      .orderBy(desc(players.score), asc(players.name)),
+    getPlayerCareerStatsMap(),
+  ]);
+  const top = all
+    .filter((p) => {
+      const stats = careerMap.get(p.id);
+      return stats ? stats.wins + stats.losses > 0 : false;
+    })
+    .slice(0, 10);
   const medals = ["🥇", "🥈", "🥉"];
   const lines = top.map(
     (p, i) => `${medals[i] ?? `\`${String(i + 1).padStart(2)}\``} **${p.name}** · ${p.score} PDL`,
@@ -154,7 +163,7 @@ async function handleRanking() {
       embeds: [
         {
           title: "🏆 Ranking da season",
-          description: lines.join("\n") || "Ninguém pontuou ainda.",
+          description: lines.join("\n") || "Ninguém jogou nesta season ainda.",
           url: `${getSiteUrl()}/ranking`,
           color: DISCORD_COLORS.yellow,
         },

@@ -31,6 +31,7 @@ export default async function RankingPage() {
       ...p,
       careerStats: careerMap.get(p.id) ?? defaultStats(),
     }))
+    .filter((p) => p.careerStats.wins + p.careerStats.losses > 0)
     .sort((a, b) => b.score - a.score);
 
   return (
