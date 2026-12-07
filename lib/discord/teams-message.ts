@@ -12,6 +12,7 @@ import {
   postDiscordWebhook,
   type DiscordMessage,
 } from "@/lib/discord/webhook";
+import { autoMoveMatchPlayersToTeamVoice } from "@/lib/discord/guild-sync";
 
 const LANE_LABELS = ["Topo", "Selva", "Meio", "Atirador", "Suporte"] as const;
 
@@ -110,7 +111,10 @@ export async function notifyMatchTeamsToDiscord(
       teamTwo: toLaneRows(teamTwoRows),
     });
 
-    await postDiscordWebhook(message);
+    await Promise.all([
+      postDiscordWebhook(message),
+      autoMoveMatchPlayersToTeamVoice(match.id),
+    ]);
   } catch (error) {
     console.error(`[discord] notifyMatchTeamsToDiscord(#${matchId}):`, error);
   }

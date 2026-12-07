@@ -1,0 +1,41 @@
+{
+  "roles": [
+    { "key": "organizer", "name": "Organizador", "color": "#FF3E8A", "hoist": true, "mentionable": true },
+    { "key": "champion", "name": "Campeão da Season", "color": "#FFD23F", "hoist": true, "mentionable": true },
+    { "key": "person", "name": "Person", "color": "#2D5BFF", "hoist": true, "mentionable": true },
+    { "key": "top", "name": "Topo", "color": "#9AA0A6", "hoist": false, "mentionable": true },
+    { "key": "jungle", "name": "Selva", "color": "#3BA55C", "hoist": false, "mentionable": true },
+    { "key": "mid", "name": "Meio", "color": "#7289DA", "hoist": false, "mentionable": true },
+    { "key": "adc", "name": "Atirador", "color": "#EC4034", "hoist": false, "mentionable": true },
+    { "key": "support", "name": "Suporte", "color": "#F5A623", "hoist": false, "mentionable": true }
+  ],
+  "categories": [
+    {
+      "name": "📌 Informações",
+      "channels": [
+        { "key": "rules", "name": "regras", "type": "text", "readOnly": true, "topic": "Como funcionam as persons, o site e o bot." },
+        { "key": "announcements", "name": "avisos", "type": "text", "readOnly": true, "topic": "Avisos dos organizadores." }
+      ]
+    },
+    {
+      "name": "⚔️ Persons",
+      "channels": [
+        { "key": "matches", "name": "partidas", "type": "text", "readOnly": true, "topic": "Times sorteados, bans comprados e resultados, postados pelo site." },
+        { "key": "chat", "name": "resenha", "type": "text", "readOnly": false, "topic": "Resenha liberada." },
+        { "key": "clips", "name": "clipes", "type": "text", "readOnly": false, "topic": "Jogadas, highlights e vexames." },
+        { "key": "bot", "name": "comandos", "type": "text", "readOnly": false, "topic": "/carteira, /ranking, /mover, /juntar." }
+      ]
+    },
+    {
+      "name": "🎮 Voz",
+      "channels": [
+        { "key": "lobby", "name": "Lobby", "type": "voice" },
+        { "key": "team1", "name": "🔵 Time 1 · Azul", "type": "voice" },
+        { "key": "team2", "name": "🔴 Time 2 · Vermelho", "type": "voice" }
+      ]
+    }
+  ],
+  "webhooks": [
+    { "channelKey": "matches", "name": "person dos crias", "envVar": "DISCORD_WEBHOOK_URL" }
+  ]
+}

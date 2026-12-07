@@ -12,6 +12,7 @@ import {
 import { getPlayerCareerStatsMap } from "@/lib/queries/players";
 import { getCurrentSeason } from "@/lib/queries/seasons";
 import { runAction } from "@/lib/actions/run";
+import { syncSeasonChampionRole } from "@/lib/discord/guild-sync";
 
 const CONFIRM_PHRASE = "NOVA SEASON";
 
@@ -126,6 +127,8 @@ async function resetSeason(input: unknown) {
       SELECT id, -coins, 'season_reset' FROM players WHERE coins <> 0`);
     await tx.update(players).set({ score: 0, coins: 0 });
   });
+
+  await syncSeasonChampionRole(standings[0]?.playerId ?? null);
 
   revalidatePath("/");
   revalidatePath("/players");

@@ -53,6 +53,8 @@ export const players = pgTable(
     coins: integer("coins").default(0).notNull(),
     /** Título comprado na loja, exibido embaixo do nome. */
     customTitle: varchar("custom_title", { length: 24 }),
+    /** Usuário do Discord vinculado pelo comando /vincular. */
+    discordUserId: varchar("discord_user_id", { length: 32 }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -60,6 +62,7 @@ export const players = pgTable(
   (table) => ({
     nameIdx: index("players_name_idx").on(table.name),
     riotPuuidIdx: index("players_riot_puuid_idx").on(table.riotPuuid),
+    discordUserIdx: uniqueIndex("players_discord_user_id_uq").on(table.discordUserId),
   }),
 );
 
